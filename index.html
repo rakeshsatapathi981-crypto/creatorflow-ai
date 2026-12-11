@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreatorFlow AI</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CreatorFlow AI">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+      --user-bg: #2563eb;
+      --user-text: #ffffff;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --warn: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --card: #1f2937;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #3b82f6;
+        --border: #374151;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    header h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .badge-free {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--ok);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .header-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .btn-icon {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn-icon:hover { border-color: var(--accent); }
+    .btn-danger { color: var(--danger); }
+    .btn-danger.confirming {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .mode-bar {
+      display: flex;
+      background: var(--card);
+      padding: 8px 14px;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      justify-content: center;
+    }
+    .mode-btn {
+      flex: 1;
+      max-width: 190px;
+      padding: 8px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sub-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    #status-bar {
+      display: none;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      text-align: center;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* চ্যাট ও রিসার্চ ভিউ */
+    #chat-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .welcome-box {
+      text-align: center;
+      margin: auto;
+      color: var(--muted);
+      padding: 20px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.65;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      background: var(--user-bg);
+      color: var(--user-text);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      background: var(--card);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sources {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sources a { color: var(--accent); text-decoration: none; margin-right: 8px; }
+
+    .input-area {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .input-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .options {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .options label { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .input-row { display: flex; gap: 8px; }
+    textarea {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      resize: none;
+      height: 46px;
+      max-height: 120px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    #send-btn, .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #send-btn:disabled, .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* এজেন্ট টিম ভিউ */
+    #agent-view {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .in-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+    .chip.work { border-color: var(--warn); color: var(--warn); font-weight: 600; }
+    .chip.ok { border-color: var(--ok); color: var(--ok); }
+    .chip.bad { border-color: var(--danger); color: var(--danger); }
+
+    .live-box {
+      border: 1.5px solid var(--accent);
+      background: var(--card);
+    }
+    .live-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .live-stream {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.6;
+      max-height: 210px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    .live-sources {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .live-sources a { color: var(--accent); text-decoration: none; margin-right: 8px; }
+
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .log-item {
+      padding: 5px 0;
+      border-top: 1px solid var(--border);
+    }
+    .log-item:first-child { border-top: 0; }
+    .log-time { color: var(--muted); font-family: monospace; margin-right: 6px; }
+
+    .script-out {
+      white-space: pre-wrap;
+      font-size: 16px;
+      line-height: 1.9;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tags span {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 10px;
+      margin: 3px 4px 3px 0;
+      font-size: 13px;
+    }
+    .f-row { padding: 7px 0; border-top: 1px solid var(--border); }
+    .f-row:first-of-type { border-top: 0; }
+    .sub-hd { font-size: 13.5px; font-weight: 700; margin: 12px 0 6px; color: var(--text); }
+
+    #settings-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-card h2 { margin-top: 0; font-size: 18px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--muted); font-weight: 600; }
+    .form-group textarea.key-box, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: monospace;
+    }
+    .form-group textarea.key-box { height: 90px; resize: vertical; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><img src="icon-192.png" alt="Logo" style="width:24px;height:24px;border-radius:6px;object-fit:cover;"> CreatorFlow AI <span class="badge-free">FREE</span></h1>
+  <div class="header-actions">
+    <button type="button" class="btn-icon" id="btn-new-chat">➕ নিউ চ্যাট</button>
+    <button type="button" class="btn-icon btn-danger" id="btn-del-history">🗑️ হিস্ট্রি মুছুন</button>
+    <button type="button" class="btn-icon" id="btn-install-app" style="display:none;background:var(--ok);color:#fff;border:none;">📲 ইনস্টল</button>
+    <button type="button" class="btn-icon" id="btn-settings">⚙️ API সেটিংস</button>
+  </div>
+</header>
+
+<div class="mode-bar">
+  <button type="button" id="btn-chat" class="mode-btn active">💬 সাধারণ চ্যাট</button>
+  <button type="button" id="btn-research" class="mode-btn">🔍 টপিক রিসার্চ</button>
+  <button type="button" id="btn-agent" class="mode-btn">🤖 এজেন্ট টিম</button>
+</div>
+
+<div id="status-bar"></div>
+
+<!-- ১. চ্যাট ও রিসার্চ ভিউ -->
+<div id="chat-view">
+  <div id="chat-container">
+    <div class="welcome-box" id="welcome">
+      <h3>স্বাগতম! 👋</h3>
+      <p id="welcome-text">যেকোনো প্রশ্ন করুন বা কনটেন্ট নিয়ে কথা বলুন।</p>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <div class="options">
+        <label><input type="checkbox" id="thinking-mode" checked> 🧠 থিংকিং মোড (গভীর বিশ্লেষণ)</label>
+        <label><input type="checkbox" id="web-search"> 🌐 লাইভ গুগল সার্চ</label>
+      </div>
+      <div class="input-row">
+        <textarea id="prompt-input" placeholder="এখানে আপনার প্রশ্ন বা টপিক লিখুন..."></textarea>
+        <button type="button" id="send-btn">পাঠান</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ২. এজেন্ট টিম ভিউ -->
+<div id="agent-view">
+  <div class="card">
+    <h2>🤖 লাইভ এজেন্ট টিম</h2>
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" id="sub-polish">✂️ অগোছালো স্ক্রিপ্ট রেডি করা</button>
+      <button type="button" class="sub-tab" id="sub-topic">💡 টপিক থেকে নতুন স্ক্রিপ্ট</button>
+    </div>
+
+    <!-- সাব-মোড ১: অগোছালো স্ক্রিপ্ট পেস্ট -->
+    <div id="panel-polish">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">
+        আপনার অগোছালো বা আনরেডি স্ক্রিপ্ট নিচে পেস্ট করুন—এজেন্ট টিম সেটাকে <b>ভয়েস-রেডি বাল্ক স্ক্রিপ্ট</b> (প্রপার পজ ও ইমোশনসহ, কোনো ব্র্যাকেট ছাড়া) এবং <b>ভেরিফায়েড ফুল SEO প্যাক</b> (WB ট্রেন্ডিং + টপিক + গ্লোবাল হ্যাশট্যাগসহ) বানিয়ে দেবে।
+      </div>
+      <textarea class="in-field" id="ag-raw-script" style="height:150px" placeholder="এখানে আপনার অগোছালো বা আনরেডি স্ক্রিপ্ট পেস্ট করুন..."></textarea>
+      <textarea class="in-field" id="ag-polish-extra" style="height:56px" placeholder="বিশেষ নির্দেশনা (ঐচ্ছিক)—যেমন: একটু আবেগী বা সাসপেন্স টোন রাখবে"></textarea>
+    </div>
+
+    <!-- সাব-মোড ২: টপিক থেকে নতুন স্ক্রিপ্ট -->
+    <div id="panel-topic" style="display:none">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">
+        যেকোনো টপিক দিন—এজেন্ট টিম রিসার্চ করে নতুন ভয়েস-রেডি বাল্ক স্ক্রিপ্ট ও ভেরিফায়েড ফুল SEO প্যাক বানিয়ে দেবে।
+      </div>
+      <input type="text" class="in-field" id="ag-topic" placeholder="ভিডিওর টপিক বা গল্পের আইডিয়া লিখুন...">
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <select class="in-field" id="ag-style" style="flex:1;min-width:160px;margin-top:0">
+          <option value="talk">🎙️ বর্ণনা স্টাইল (ইনফো/টক)</option>
+          <option value="story">📖 গল্প স্টাইল (সাসপেন্স ও সংলাপসহ)</option>
+        </select>
+        <select class="in-field" id="ag-dur" style="width:120px;margin-top:0">
+          <option value="5">৫ মিনিট</option>
+          <option value="8" selected>৮ মিনিট</option>
+          <option value="10">১০ মিনিট</option>
+          <option value="15">১৫ মিনিট</option>
+        </select>
+      </div>
+      <textarea class="in-field" id="ag-extra" style="height:60px" placeholder="বিশেষ নির্দেশনা (ঐচ্ছিক)—যেমন: ভূতের গল্প, শেষে দারুণ টুইস্ট থাকবে"></textarea>
+    </div>
+
+    <div class="options" style="margin-top:8px">
+      <label><input type="checkbox" id="ag-web" checked> 🌐 এজেন্টরা ওয়েব সার্চ ব্যবহার করবে (WB ও গ্লোবাল ট্রেন্ডিং খুঁজতে)</label>
+    </div>
+    <button type="button" class="btn-primary" id="btn-run-team" style="width:100%;margin-top:10px">▶️ এজেন্ট টিম চালু করুন</button>
+    <div id="ag-status" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+  </div>
+
+  <!-- লাইভ টিম বোর্ড -->
+  <div class="card" id="board-card">
+    <h2>👥 লাইভ টিম বোর্ড</h2>
+    <div class="chips" id="board-chips"></div>
+  </div>
+
+  <!-- লাইভ অ্যাক্টিভিটি স্ক্রিন -->
+  <div class="card live-box" id="live-card" style="display:none">
+    <h2 id="live-hd">⏳ শুরু হচ্ছে...</h2>
+    <div class="live-meta" id="live-meta"></div>
+    <pre class="live-stream" id="live-stream"></pre>
+    <div class="live-sources" id="live-sources" style="display:none"></div>
+  </div>
+
+  <!-- লাইভ টাইমলাইন লগ -->
+  <div class="card" id="log-card" style="display:none">
+    <h2>🕒 লাইভ টাইমলাইন লগ (কখন কে কী করল)</h2>
+    <div class="log-list" id="log-list"></div>
+  </div>
+
+  <!-- ফাইনাল আউটপুট -->
+  <div id="ag-output"></div>
+</div>
+
+<!-- সেটিংস মোডাল -->
+<div id="settings-modal">
+  <div class="modal-card">
+    <h2>⚙️ ফ্রি আনলিমিটেড API সেটিংস</h2>
+    <div class="form-group">
+      <label>আপনার Google AI Studio API Key (একাধিক Key থাকলে নিচে নিচে দিন):</label>
+      <textarea class="key-box" id="api-key-input" placeholder="AIzaSy... (একটি বা একাধিক ফ্রি API Key দিন)"></textarea>
+      <div class="hint">💡 <b>আনলিমিটেড টিপস:</b> ২-৩টি ফ্রি Gmail দিয়ে বানানো API Key নতুন লাইনে বসিয়ে দিলে অ্যাপ নিজে থেকেই Key ও ৪টি ফ্রি মডেল অটোমেটিক বদলে চালাবে।</div>
+    </div>
+    <div class="form-group">
+      <label>প্রাথমিক মডেল বাছাই করুন:</label>
+      <select id="model-select">
+        <option value="auto">⚡ অটো স্মার্ট মোড (সবচেয়ে স্থিতিশীল ও ফ্রি - প্রস্তাবিত)</option>
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash (দ্রুত ও ব্যালেন্সড)</option>
+        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (সবচেয়ে হালকা ও আনলিমিটেড)</option>
+        <option value="gemini-3-flash-preview">Gemini 3 Flash (উন্নত বিশ্লেষণ)</option>
+      </select>
+    </div>
+    <p id="test-msg" style="font-size:13px; margin: 8px 0;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-icon" id="btn-test-key">🔑 টেস্ট করুন</button>
+      <button type="button" class="btn-icon" id="btn-close-settings">বন্ধ করুন</button>
+      <button type="button" class="btn-icon" id="btn-save-settings" style="background:var(--accent);color:#fff;border:none;">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY_STORE = 'my_gemini_keys_v4';
+  var LEGACY_KEY_1 = 'my_gemini_key';
+  var LEGACY_KEY_2 = 'ytr_gemini_key';
+  var MODEL_STORE = 'my_gemini_model_v4';
+  var HIST_KEY = 'content_app_history_v4';
+  var memStore = {};
+
+  var FREE_MODEL_CHAIN = [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-2.0-flash'
+  ];
+
+  var MODEL_LABELS = {
+    'gemini-2.5-flash': 'Gemini 2.5 Flash',
+    'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
+    'gemini-3-flash-preview': 'Gemini 3 Flash',
+    'gemini-2.0-flash': 'Gemini 2.0 Flash'
+  };
+
+  var currentMode = 'chat';
+  var agentSubMode = 'polish'; // 'polish' বা 'topic'
+  var chatHistory = [];
+  var isGenerating = false;
+  var delTimer = null;
+  var keyIndex = 0;
+
+  var CR = String.fromCharCode(13);
+  var LF = String.fromCharCode(10);
+
+  function $(id) { return document.getElementById(id); }
+  function bn(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+
+  function storeGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+  }
+  function storeSet(k, v) {
+    memStore[k] = String(v);
+    try { localStorage.setItem(k, String(v)); } catch (e) {}
+  }
+  function storeDel(k) {
+    delete memStore[k];
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function showStatus(msg, type) {
+    var bar = $('status-bar');
+    if (!msg) { bar.style.display = 'none'; bar.textContent = ''; return; }
+    if (type === 'ok') bar.style.color = 'var(--ok)';
+    else if (type === 'warn') bar.style.color = 'var(--warn)';
+    else bar.style.color = 'var(--danger)';
+    bar.textContent = msg;
+    bar.style.display = 'block';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(u || '') ? u : '';
+  }
+
+  function formatText(text) {
+    return esc(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+?)\*/g, '<em>$1</em>')
+      .split(CR + LF).join('<br>')
+      .split(LF).join('<br>')
+      .split(CR).join('<br>');
+  }
+
+  function parseKeys(raw) {
+    if (!raw) return [];
+    return raw.split(/[\r\n,;]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 10; });
+  }
+
+  function getSettings() {
+    var rawKeys = storeGet(KEY_STORE) || storeGet(LEGACY_KEY_1) || storeGet(LEGACY_KEY_2) || '';
+    var keys = parseKeys(rawKeys);
+    var modelPref = storeGet(MODEL_STORE) || 'auto';
+    return { rawKeys: rawKeys, keys: keys, modelPref: modelPref };
+  }
+
+  function getOrderedModels(pref) {
+    if (!pref || pref === 'auto' || FREE_MODEL_CHAIN.indexOf(pref) < 0) {
+      return FREE_MODEL_CHAIN.slice();
+    }
+    var list = [pref];
+    FREE_MODEL_CHAIN.forEach(function (m) { if (m !== pref) list.push(m); });
+    return list;
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function buildThinkingConfig(model, useThinking) {
+    if (model === 'gemini-2.0-flash') return null;
+    if (model === 'gemini-3-flash-preview') {
+      return { thinkingLevel: useThinking ? 'HIGH' : 'LOW' };
+    }
+    return { thinkingBudget: useThinking ? 4096 : 0 };
+  }
+
+  // ===== ফ্রি মাল্টি-কী + অটো মডেল সুইচিং + লাইভ স্ট্রিমিং ইঞ্জিন =====
+  async function callGeminiSmart(opts) {
+    var settings = getSettings();
+    if (settings.keys.length === 0) {
+      throw new Error('আগে ⚙️ API সেটিংসে গিয়ে আপনার ফ্রি Gemini API Key সেভ করুন');
+    }
+
+    var models = getOrderedModels(settings.modelPref);
+    var keys = settings.keys;
+    var lastError = 'API থেকে উত্তর আসেনি';
+
+    for (var mIdx = 0; mIdx < models.length; mIdx++) {
+      var model = models[mIdx];
+      var modelName = MODEL_LABELS[model] || model;
+
+      for (var kOffset = 0; kOffset < keys.length; kOffset++) {
+        var currentKeyIdx = (keyIndex + kOffset) % keys.length;
+        var apiKey = keys[currentKeyIdx];
+
+        if (opts.onSwitch) {
+          opts.onSwitch(modelName, currentKeyIdx + 1, mIdx > 0 || kOffset > 0);
+        }
+
+        var activeWeb = !!opts.useWeb;
+        var activeThinking = true;
+
+        for (var attempt = 0; attempt < 2; attempt++) {
+          var body = {
+            contents: opts.contents,
+            generationConfig: { maxOutputTokens: opts.maxTokens || 8000 }
+          };
+          if (opts.systemPrompt) {
+            body.systemInstruction = { parts: [{ text: opts.systemPrompt }] };
+          }
+          if (activeThinking) {
+            var tc = buildThinkingConfig(model, !!opts.useThinking);
+            if (tc) body.generationConfig.thinkingConfig = tc;
+          }
+          if (activeWeb) {
+            body.tools = [{ google_search: {} }];
+          }
+
+          var base = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model);
+          var url = base + (opts.onStream ? ':streamGenerateContent?alt=sse' : ':generateContent');
+
+          try {
+            var res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+              var fullText = '';
+              var gm = null;
+
+              if (opts.onStream && res.body) {
+                var reader = res.body.getReader();
+                var decoder = new TextDecoder();
+                var buf = '';
+                function eat(ev) {
+                  ev.split(/\r?\n/).forEach(function (ln) {
+                    if (ln.indexOf('data:') !== 0) return;
+                    try {
+                      var parsed = JSON.parse(ln.slice(5));
+                      var cand = parsed.candidates && parsed.candidates[0];
+                      if (cand) {
+                        ((cand.content && cand.content.parts) || []).forEach(function (p) {
+                          if (p.text && !p.thought) fullText += p.text;
+                        });
+                        if (cand.groundingMetadata) gm = cand.groundingMetadata;
+                      }
+                    } catch (e) {}
+                  });
+                  if (fullText) opts.onStream(fullText, gm);
+                }
+                while (true) {
+                  var ch = await reader.read();
+                  if (ch.done) break;
+                  buf += decoder.decode(ch.value, { stream: true });
+                  var parts = buf.split(/\r?\n\r?\n/);
+                  buf = parts.pop();
+                  parts.forEach(eat);
+                }
+                if (buf.trim()) eat(buf);
+              } else {
+                var rawTxt = await res.text();
+                if (opts.onStream && rawTxt.indexOf('data:') >= 0) {
+                  rawTxt.split(/\r?\n/).forEach(function (ln) {
+                    if (ln.indexOf('data:') !== 0) return;
+                    try {
+                      var parsed = JSON.parse(ln.slice(5));
+                      var cand = parsed.candidates && parsed.candidates[0];
+                      if (cand) {
+                        ((cand.content && cand.content.parts) || []).forEach(function (p) {
+                          if (p.text && !p.thought) fullText += p.text;
+                        });
+                        if (cand.groundingMetadata) gm = cand.groundingMetadata;
+                      }
+                    } catch (e) {}
+                  });
+                } else {
+                  var j = JSON.parse(rawTxt);
+                  var cand0 = j.candidates && j.candidates[0];
+                  fullText = ((cand0 && cand0.content && cand0.content.parts) || [])
+                    .filter(function (p) { return !p.thought && p.text; })
+                    .map(function (p) { return p.text; }).join('');
+                  gm = cand0 && cand0.groundingMetadata;
+                }
+              }
+
+              if (!fullText) throw new Error('খালি উত্তর এসেছে');
+
+              var chunks = (gm && gm.groundingChunks) || [];
+              var sources = chunks.filter(function (c) { return c.web; }).map(function (c) {
+                return { title: c.web.title, uri: c.web.uri };
+              }).slice(0, 6);
+
+              keyIndex = (currentKeyIdx + 1) % keys.length;
+              return { text: fullText, sources: sources, usedModel: model, usedKeyNum: currentKeyIdx + 1, webUsed: activeWeb };
+            }
+
+            var errRaw = await res.text();
+            var errObj = null;
+            try { errObj = JSON.parse(errRaw); } catch (e) {}
+            var errMsg = (errObj && errObj.error && errObj.error.message) || ('HTTP ' + res.status);
+            lastError = errMsg;
+
+            if (activeWeb && /search|grounding|tool|free|tier|billing|supported|quota/i.test(errMsg)) {
+              activeWeb = false;
+              continue;
+            }
+            if (activeThinking && /thinking/i.test(errMsg)) {
+              activeThinking = false;
+              continue;
+            }
+            if (res.status === 503 || res.status === 429 || /high demand|overload|unavailable|quota|rate|exhausted/i.test(errMsg)) {
+              await sleep(800);
+              break;
+            }
+            if (/api key|invalid|permission|denied/i.test(errMsg)) {
+              break;
+            }
+            break;
+          } catch (netErr) {
+            lastError = netErr.message;
+            await sleep(500);
+            break;
+          }
+        }
+      }
+    }
+
+    throw new Error(lastError);
+  }
+
+  // ===== সেটিংস =====
+  function openSettings() {
+    var s = getSettings();
+    $('api-key-input').value = s.rawKeys;
+    $('model-select').value = s.modelPref;
+    $('test-msg').textContent = '';
+    $('settings-modal').style.display = 'flex';
+  }
+  function closeSettings() { $('settings-modal').style.display = 'none'; }
+  function saveSettings() {
+    var raw = $('api-key-input').value.trim();
+    var keys = parseKeys(raw);
+    var modelPref = $('model-select').value;
+    var msg = $('test-msg');
+    if (keys.length === 0) {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = '⚠️ দয়া করে অন্তত একটি সঠিক API Key দিন!';
+      return;
+    }
+    storeSet(KEY_STORE, keys.join(LF));
+    storeSet(LEGACY_KEY_1, keys[0]);
+    storeSet(MODEL_STORE, modelPref);
+    keyIndex = 0;
+    showStatus('✅ ' + keys.length + 'টি ফ্রি API Key সেভ হয়েছে!', 'ok');
+    setTimeout(function () { showStatus(''); }, 2500);
+    closeSettings();
+  }
+
+  async function testApiKey() {
+    var raw = $('api-key-input').value.trim() || getSettings().rawKeys;
+    var keys = parseKeys(raw);
+    var msg = $('test-msg');
+    if (keys.length === 0) { msg.style.color = 'var(--danger)'; msg.textContent = '⚠️ আগে API Key লিখুন'; return; }
+    msg.style.color = 'var(--muted)';
+    msg.textContent = '⏳ ' + keys.length + 'টি Key চেক করা হচ্ছে...';
+    var working = 0, lastErr = '';
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': keys[i] },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Hi' }] }] })
+        });
+        if (r.ok) working++;
+        else {
+          var j = await r.json().catch(function () { return {}; });
+          lastErr = (j.error && j.error.message) || ('HTTP ' + r.status);
+        }
+      } catch (e) { lastErr = e.message; }
+    }
+    if (working > 0) {
+      msg.style.color = 'var(--ok)';
+      msg.textContent = '✅ ' + working + '/' + keys.length + 'টি API Key একদম ঠিক আছে!';
+    } else {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = '❌ সমস্যা: ' + lastErr;
+    }
+  }
+
+  // ===== মোড ও সাব-মোড সুইচ =====
+  function setMode(mode) {
+    currentMode = mode;
+    $('btn-chat').classList.toggle('active', mode === 'chat');
+    $('btn-research').classList.toggle('active', mode === 'research');
+    $('btn-agent').classList.toggle('active', mode === 'agent');
+
+    $('chat-view').style.display = (mode === 'agent') ? 'none' : 'flex';
+    $('agent-view').style.display = (mode === 'agent') ? 'block' : 'none';
+
+    var input = $('prompt-input');
+    var welcomeText = $('welcome-text');
+    if (mode === 'chat') {
+      input.placeholder = 'এখানে আপনার প্রশ্ন লিখুন...';
+      if (welcomeText) welcomeText.textContent = 'যেকোনো প্রশ্ন করুন বা কনটেন্ট নিয়ে কথা বলুন।';
+    } else if (mode === 'research') {
+      input.placeholder = 'কোন টপিক নিয়ে রিসার্চ বা আইডিয়া খুঁজছেন তা লিখুন...';
+      if (welcomeText) welcomeText.textContent = 'যেকোনো টপিক লিখুন—আমি বিস্তারিত তথ্য, মূল পয়েন্ট এবং কনটেন্ট আইডিয়া বের করে দেব।';
+    }
+  }
+
+  function setAgentSubMode(sm) {
+    agentSubMode = sm;
+    $('sub-polish').classList.toggle('active', sm === 'polish');
+    $('sub-topic').classList.toggle('active', sm === 'topic');
+    $('panel-polish').style.display = (sm === 'polish') ? 'block' : 'none';
+    $('panel-topic').style.display = (sm === 'topic') ? 'block' : 'none';
+  }
+
+  // ===== চ্যাট ও রিসার্চ লজিক =====
+  function saveHistoryToStorage() { try { storeSet(HIST_KEY, JSON.stringify(chatHistory)); } catch (e) {} }
+  function loadHistoryFromStorage() {
+    try {
+      var saved = storeGet(HIST_KEY) || storeGet('content_app_history_v3');
+      if (saved) {
+        chatHistory = JSON.parse(saved);
+        if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+          var w = $('welcome'); if (w) w.remove();
+          chatHistory.forEach(function (item) {
+            var txt = (item.parts && item.parts[0] && item.parts[0].text) || '';
+            appendMessage(item.role === 'user' ? 'user' : 'ai', txt, item.sources || [], false, item.usedModel || '', item.usedKeyNum || 0);
+          });
+        }
+      }
+    } catch (e) { chatHistory = []; }
+  }
+
+  function startNewChat() {
+    if (isGenerating) return;
+    chatHistory = [];
+    saveHistoryToStorage();
+    showStatus('');
+    $('chat-container').innerHTML =
+      '<div class="welcome-box" id="welcome">' +
+      '<h3>নতুন চ্যাট শুরু হয়েছে 👋</h3>' +
+      '<p id="welcome-text">' +
+      (currentMode === 'research' ? 'যেকোনো টপিক লিখুন—আমি বিস্তারিত তথ্য ও আইডিয়া বের করে দেব।' : 'যেকোনো প্রশ্ন করুন বা কনটেন্ট নিয়ে কথা বলুন।') +
+      '</p></div>';
+    if (currentMode === 'agent') setMode('chat');
+  }
+
+  function deleteHistory() {
+    if (isGenerating) return;
+    var btn = $('btn-del-history');
+    if (btn.dataset.sure === '1') {
+      clearTimeout(delTimer);
+      delete btn.dataset.sure;
+      btn.classList.remove('confirming');
+      btn.textContent = '🗑️ হিস্ট্রি মুছুন';
+      storeDel(HIST_KEY);
+      storeDel('content_app_history_v3');
+      startNewChat();
+      showStatus('🗑️ সব চ্যাট হিস্ট্রি মুছে ফেলা হয়েছে', 'ok');
+      setTimeout(function () { showStatus(''); }, 2500);
+    } else {
+      btn.dataset.sure = '1';
+      btn.classList.add('confirming');
+      btn.textContent = 'নিশ্চিত? আবার চাপুন';
+      clearTimeout(delTimer);
+      delTimer = setTimeout(function () {
+        delete btn.dataset.sure;
+        btn.classList.remove('confirming');
+        btn.textContent = '🗑️ হিস্ট্রি মুছুন';
+      }, 3000);
+    }
+  }
+
+  function renderSourcesInto(div, sources) {
+    if (!sources || !sources.length) return;
+    var links = [];
+    sources.forEach(function (s) {
+      var u = safeUrl(s.uri);
+      if (u) links.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || 'লিংক') + '</a>');
+    });
+    if (!links.length) return;
+    var srcDiv = document.createElement('div');
+    srcDiv.className = 'sources';
+    srcDiv.innerHTML = '<strong>🌐 তথ্যসূত্র:</strong> ' + links.join('');
+    div.appendChild(srcDiv);
+  }
+
+  function appendMessage(role, text, sources, scroll, usedModel, usedKeyNum) {
+    if (scroll === undefined) scroll = true;
+    var w = $('welcome'); if (w) w.remove();
+    var container = $('chat-container');
+    var div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.innerHTML = formatText(text);
+    renderSourcesInto(div, sources);
+    if (role === 'ai' && usedModel) {
+      var meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      var keyTag = usedKeyNum ? (' • Key #' + usedKeyNum) : '';
+      meta.innerHTML = '<span>⚡ ' + esc(MODEL_LABELS[usedModel] || usedModel) + keyTag + ' (Free)</span>';
+      div.appendChild(meta);
+    }
+    container.appendChild(div);
+    if (scroll) container.scrollTop = container.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    if (isGenerating) return;
+    var settings = getSettings();
+    if (settings.keys.length === 0) {
+      showStatus('⚠️ আগে ⚙️ API সেটিংসে গিয়ে আপনার ফ্রি Gemini API Key সেভ করুন');
+      openSettings();
+      return;
+    }
+    var input = $('prompt-input');
+    var text = input.value.trim();
+    if (!text) return;
+
+    showStatus('');
+    input.value = '';
+    var userMsgDiv = appendMessage('user', text, [], true);
+
+    var useWeb = $('web-search').checked;
+    var useThinking = $('thinking-mode').checked;
+
+    isGenerating = true;
+    $('send-btn').disabled = true;
+
+    var aiMsgDiv = appendMessage('ai', useThinking ? '🧠 গভীরভাবে ভাবছি...' : '⏳ উত্তর তৈরি হচ্ছে...', [], true);
+
+    var systemPrompt = 'তুমি একজন দক্ষ এবং সৎ বাংলা কনটেন্ট অ্যাসিস্ট্যান্ট। সহজ, স্পষ্ট ও নির্ভুল বাংলায় উত্তর দাও।';
+    if (currentMode === 'research') {
+      systemPrompt =
+        'তুমি একজন পেশাদার কনটেন্ট রিসার্চার। ইউজার যে টপিক দেবে, সেটি নিয়ে গভীরভাবে রিসার্চ করে নিচের ফরম্যাটে উত্তর দাও:' + LF +
+        '1. **মূল সারসংক্ষেপ:** টপিকটি কী এবং কেন গুরুত্বপূর্ণ।' + LF +
+        '2. **গুরুত্বপূর্ণ তথ্য ও ফ্যাক্টস:** বুলেট পয়েন্টে বিস্তারিত তথ্য।' + LF +
+        '3. **কনটেন্ট আইডিয়া / অ্যাঙ্গেল:** এই টপিক নিয়ে কী কী দারুণ ভিডিও বা পোস্ট বানানো যায় (৩-৪টি আইডিয়া)।' + LF +
+        '4. **দর্শকদের সম্ভাব্য প্রশ্ন:** মানুষ এই বিষয়ে কী জানতে চায়।';
+    }
+
+    chatHistory.push({ role: 'user', parts: [{ text: text }] });
+    var apiContents = chatHistory.slice(-10).map(function (m) { return { role: m.role, parts: m.parts }; });
+
+    try {
+      var res = await callGeminiSmart({
+        contents: apiContents,
+        systemPrompt: systemPrompt,
+        useThinking: useThinking,
+        useWeb: useWeb,
+        onSwitch: function (mName, kNum, isRetry) {
+          if (isRetry) aiMsgDiv.innerHTML = formatText('🔄 ব্যস্ত থাকায় ' + mName + ' (Key #' + kNum + ')-এ সুইচ হচ্ছে...');
+        },
+        onStream: function (partial) {
+          aiMsgDiv.innerHTML = formatText(partial);
+          $('chat-container').scrollTop = $('chat-container').scrollHeight;
+        }
+      });
+
+      if (useWeb && !res.webUsed) {
+        showStatus('ℹ️ ফ্রি টিয়ারে লাইভ গুগল সার্চ লিমিট থাকায় সার্চ ছাড়াই উত্তর আনা হয়েছে।', 'warn');
+      }
+
+      chatHistory.push({ role: 'model', parts: [{ text: res.text }], sources: res.sources, usedModel: res.usedModel, usedKeyNum: res.usedKeyNum });
+      saveHistoryToStorage();
+
+      aiMsgDiv.innerHTML = formatText(res.text);
+      renderSourcesInto(aiMsgDiv, res.sources);
+      var meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.innerHTML = '<span>⚡ ' + esc(MODEL_LABELS[res.usedModel] || res.usedModel) + ' • Key #' + res.usedKeyNum + ' (Free)</span>';
+      aiMsgDiv.appendChild(meta);
+    } catch (error) {
+      chatHistory.pop();
+      if (!input.value) input.value = text;
+      userMsgDiv.style.opacity = '0.7';
+      aiMsgDiv.innerHTML = '<span style="color:var(--danger);">⚠️ সমস্যা হয়েছে: ' + esc(error.message) + '</span>';
+    } finally {
+      isGenerating = false;
+      $('send-btn').disabled = false;
+      $('chat-container').scrollTop = $('chat-container').scrollHeight;
+    }
+  }
+
+  // ===== এজেন্ট টিম ও লাইভ মনিটর সিস্টেম =====
+  var AGENTS = [
+    { k: 'analyzer', icon: '🔍', name: 'অ্যানালাইজার / রিসার্চার', what: 'স্ক্রিপ্ট বা টপিক বিশ্লেষণ করছে' },
+    { k: 'writer', icon: '✍️', name: 'বাল্ক স্ক্রিপ্ট এডিটর', what: 'ভয়েস-রেডি ব্র্যাকেট-মুক্ত বাল্ক স্ক্রিপ্ট তৈরি করছে' },
+    { k: 'seo', icon: '🏷️', name: 'SEO ও ট্রেন্ড জেনারেটর', what: 'টাইটেল, থাম্বনেল, WB ও গ্লোবাল ট্রেন্ডিং হ্যাশট্যাগ বানাচ্ছে' },
+    { k: 'checker', icon: '✅', name: 'ভেরিফিকেশন চেকার', what: 'স্ক্রিপ্ট, থাম্বনেল ও SEO প্যাক যাচাই করছে' },
+    { k: 'boss', icon: '👑', name: 'বস এজেন্ট', what: 'চূড়ান্ত মান যাচাই করে অ্যাপ্রুভ বা রিজেক্ট করছে' }
+  ];
+
+  var agState = {};
+  var liveTimer = null;
+  var prevAgent = null;
+  var copyStore = [];
+
+  function drawBoard() {
+    var html = AGENTS.map(function (a) {
+      var st = agState[a.k] || 'idle';
+      var lbl = { idle: '⚪ অপেক্ষায়', work: '🟡 কাজ করছে', ok: '🟢 শেষ', bad: '🔴 ফেরত' }[st];
+      return '<span class="chip ' + st + '">' + a.icon + ' ' + a.name + ' · ' + lbl + '</span>';
+    }).join('');
+    $('board-chips').innerHTML = html;
+  }
+
+  function addLog(icon, msg) {
+    $('log-card').style.display = 'block';
+    var box = $('log-list');
+    var tm = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var div = document.createElement('div');
+    div.className = 'log-item';
+    div.innerHTML = '<span class="log-time">' + esc(tm) + '</span> ' + icon + ' ' + esc(msg);
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function parseJSON(t) {
+    var a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b < 0) throw new Error('JSON রেজাল্ট পড়া যায়নি');
+    var slice = t.slice(a, b + 1).replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(slice);
+  }
+
+  function cleanBulkScript(text) {
+    return String(text || '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\{[^}]*\}/g, '')
+      .replace(/（[^）]*）/g, '')
+      .replace(/[*#_`>]/g, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  async function runAgentStep(agentKey, promptText, useWeb, expectJson, extraLabel) {
+    var ag = AGENTS.find(function (x) { return x.k === agentKey; });
+    if (prevAgent && prevAgent !== agentKey) {
+      var pAg = AGENTS.find(function (x) { return x.k === prevAgent; });
+      addLog('🔁', pAg.icon + ' ' + pAg.name + ' → ' + ag.icon + ' ' + ag.name + ': কাজ হস্তান্তর');
+    }
+    prevAgent = agentKey;
+    agState[agentKey] = 'work';
+    drawBoard();
+
+    var taskDesc = ag.what + (extraLabel ? (' (' + extraLabel + ')') : '');
+    addLog(ag.icon, ag.name + ' শুরু করেছে: ' + taskDesc + (useWeb ? ' [🌐 ওয়েব সার্চ অন]' : ''));
+
+    var t0 = Date.now();
+    $('live-card').style.display = 'block';
+    $('live-sources').style.display = 'none';
+    $('live-sources').innerHTML = '';
+    $('live-stream').textContent = '⏳ কানেক্ট হচ্ছে...';
+
+    var activeModelStr = 'অটো মডেল';
+    function updateHeader() {
+      var sec = Math.floor((Date.now() - t0) / 1000);
+      $('live-hd').textContent = ag.icon + ' ' + ag.name + ' — কাজ করছে (' + bn(sec) + ' সে.)';
+      $('live-meta').textContent = 'কী করছে: ' + taskDesc + ' • ইঞ্জিন: ' + activeModelStr + (useWeb ? ' • 🌐 ওয়েব সার্চ' : '');
+    }
+    updateHeader();
+    clearInterval(liveTimer);
+    liveTimer = setInterval(updateHeader, 1000);
+
+    try {
+      var res = await callGeminiSmart({
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        systemPrompt: 'তুমি "' + ag.name + '" এজেন্ট। বাংলায় নিখুঁতভাবে তোমার দায়িত্ব পালন করো।',
+        useThinking: false,
+        useWeb: useWeb,
+        maxTokens: 10000,
+        onSwitch: function (mName, kNum, isRetry) {
+          activeModelStr = mName + ' (Key #' + kNum + ')';
+          updateHeader();
+          if (isRetry) addLog('🔄', ag.name + ' সুইচ করেছে: ' + activeModelStr);
+        },
+        onStream: function (partial, gm) {
+          var el = $('live-stream');
+          el.textContent = partial.slice(-1400);
+          el.scrollTop = el.scrollHeight;
+          if (gm && gm.groundingChunks && gm.groundingChunks.length) {
+            var webLinks = gm.groundingChunks.filter(function (c) { return c.web && safeUrl(c.web.uri); });
+            if (webLinks.length) {
+              $('live-sources').style.display = 'block';
+              $('live-sources').innerHTML = '<strong>🌐 যেসব সোর্সে ঢুকেছে:</strong> ' +
+                webLinks.slice(0, 5).map(function (c) {
+                  return '<a href="' + esc(c.web.uri) + '" target="_blank" rel="noopener">' + esc(c.web.title || 'লিংক') + '</a>';
+                }).join('');
+            }
+          }
+        }
+      });
+
+      clearInterval(liveTimer);
+      var secDone = Math.round((Date.now() - t0) / 1000);
+      if (res.sources && res.sources.length) {
+        addLog('🌐', ag.name + ' ' + bn(res.sources.length) + 'টি ওয়েব সোর্স থেকে তথ্য নিয়েছে');
+      }
+      addLog('✔️', ag.icon + ' ' + ag.name + ' কাজ শেষ করেছে (' + bn(secDone) + ' সেকেন্ড • ' + (MODEL_LABELS[res.usedModel] || res.usedModel) + ')');
+      agState[agentKey] = 'ok';
+      drawBoard();
+
+      if (expectJson) {
+        try {
+          return { data: parseJSON(res.text), sources: res.sources };
+        } catch (je) {
+          addLog('🔄', ag.name + '-এর আউটপুট ফরম্যাট ঠিক করা হচ্ছে...');
+          var retryRes = await callGeminiSmart({
+            contents: [{ role: 'user', parts: [{ text: promptText + LF + 'সতর্কতা: শুধু বৈধ JSON অবজেক্ট দাও, আগে-পরে কোনো লেখা বা মার্কডাউন নয়।' }] }],
+            systemPrompt: 'শুধু বৈধ JSON রিটার্ন করো।',
+            useThinking: false,
+            useWeb: false,
+            maxTokens: 6000
+          });
+          return { data: parseJSON(retryRes.text), sources: res.sources };
+        }
+      }
+      return { text: res.text, sources: res.sources };
+    } catch (e) {
+      clearInterval(liveTimer);
+      agState[agentKey] = 'bad';
+      drawBoard();
+      addLog('❌', ag.name + ' ব্যর্থ হয়েছে: ' + e.message);
+      throw e;
+    }
+  }
+
+  async function bossCheck(stageName, summaryText, affectedKey) {
+    var r = await runAgentStep(
+      'boss',
+      'এইমাত্র "' + stageName + '" ধাপের কাজ শেষ হয়েছে। যাচাই করে সিদ্ধান্ত নাও।' + LF +
+      'কাজের ফলাফল:' + LF + summaryText.slice(0, 4500) + LF +
+      'শুধু এই JSON দাও, আগে-পরে কিছু লিখবে না:' + LF +
+      '{"approved":true,"score":90,"comment":"১ লাইনে মন্তব্য","guidance":"রিজেক্ট করলে কী ঠিক করতে হবে, অ্যাপ্রুভ করলে খালি"}',
+      false,
+      true,
+      stageName
+    );
+    var d = r.data || {};
+    if (affectedKey) {
+      agState[affectedKey] = d.approved ? 'ok' : 'bad';
+      drawBoard();
+    }
+    addLog('👑', 'বস সিদ্ধান্ত (' + stageName + '): ' + (d.approved ? '✅ অ্যাপ্রুভ' : '❌ রিজেক্ট') + ' (' + (d.score != null ? bn(d.score) : '-') + '/১০০) — ' + (d.comment || ''));
+    return d;
+  }
+
+  function makeCopyBtn(text, label) {
+    copyStore.push(text);
+    return '<button type="button" class="btn-icon" data-copy="' + (copyStore.length - 1) + '" style="margin-top:8px">' + (label || '📋 কপি করুন') + '</button>';
+  }
+
+  async function runAgentTeam() {
+    if (isGenerating) return;
+    if (getSettings().keys.length === 0) {
+      showStatus('⚠️ আগে ⚙️ API সেটিংসে গিয়ে API Key সেভ করুন');
+      openSettings();
+      return;
+    }
+
+    var isPolish = (agentSubMode === 'polish');
+    var rawScript = $('ag-raw-script').value.trim();
+    var topic = $('ag-topic').value.trim();
+
+    if (isPolish && !rawScript) {
+      showStatus('⚠️ আগে আপনার অগোছালো স্ক্রিপ্টটি পেস্ট করুন');
+      return;
+    }
+    if (!isPolish && !topic) {
+      showStatus('⚠️ আগে ভিডিওর টপিক লিখুন');
+      return;
+    }
+
+    showStatus('');
+    var isStory = $('ag-style').value === 'story';
+    var dur = parseInt($('ag-dur').value, 10) || 8;
+    var extra = isPolish ? $('ag-polish-extra').value.trim() : $('ag-extra').value.trim();
+    var useWeb = $('ag-web').checked;
+    var todayStr = new Date().toDateString();
+
+    isGenerating = true;
+    $('btn-run-team').disabled = true;
+    $('ag-status').textContent = '⏳ এজেন্ট টিম কাজ শুরু করেছে... নিচে লাইভ দেখুন';
+    $('log-list').innerHTML = '';
+    $('ag-output').innerHTML = '';
+    copyStore = [];
+    prevAgent = null;
+    AGENTS.forEach(function (a) { agState[a.k] = 'idle'; });
+    drawBoard();
+
+    try {
+      // ধাপ ১: অ্যানালাইজার / রিসার্চার
+      var analysisData = null, rGuide = '';
+      for (var t1 = 0; t1 < 2; t1++) {
+        var step1Prompt = isPolish
+          ? ('নিচের অগোছালো স্ক্রিপ্টটি মন দিয়ে পড়ে বিশ্লেষণ করো:' + LF + rawScript.slice(0, 6000) +
+             (extra ? (LF + 'বিশেষ নির্দেশ: ' + extra) : '') + (rGuide ? (LF + 'বসের নির্দেশ: ' + rGuide) : '') + LF +
+             'শুধু এই JSON দাও:' + LF +
+             '{"topic":"স্ক্রিপ্টের মূল টপিক","summary":"৩ বাক্যে সারসংক্ষেপ","tone":"টোন ও ইমোশন","keywords":["৬টি মূল কিওয়ার্ড"]}')
+          : ('টপিক: "' + topic + '"' + (extra ? (LF + 'বিশেষ নির্দেশ: ' + extra) : '') + (rGuide ? (LF + 'বসের নির্দেশ: ' + rGuide) : '') + LF +
+             'এই টপিক নিয়ে বাংলায় গভীর রিসার্চ করো। শুধু এই JSON দাও:' + LF +
+             '{"topic":"' + topic + '","summary":"৩-৪ বাক্যে মূল সারসংক্ষেপ","points":["৬টি গুরুত্বপূর্ণ তথ্য বা গল্পের মূল মোড়"],"hook":"শুরুর জন্য ১টি জোরালো হুক আইডিয়া"}');
+
+        var rRes = await runAgentStep('analyzer', step1Prompt, isPolish ? false : useWeb, true, isPolish ? 'স্ক্রিপ্ট বিশ্লেষণ' : 'টপিক রিসার্চ');
+        analysisData = rRes.data;
+        var b1 = await bossCheck(isPolish ? 'স্ক্রিপ্ট বিশ্লেষণ' : 'টপিক রিসার্চ', JSON.stringify(analysisData), 'analyzer');
+        if (b1.approved) break;
+        rGuide = b1.guidance || 'আরও নির্দিষ্ট ও পরিষ্কারভাবে বিশ্লেষণ করো।';
+      }
+
+      var detectedTopic = analysisData.topic || topic || 'বাংলা ভিডিও';
+
+      // ধাপ ২: ভয়েস-রেডি বাল্ক স্ক্রিপ্ট এডিটর/রাইটার
+      var scriptRules =
+        'কঠোর নিয়ম (অবশ্যই মানতে হবে):' + LF +
+        '- শুধু যা মুখে বলা হবে ঠিক তাই লিখবে। কোনো ব্র্যাকেট ( ) [ ] { }, নির্দেশনা, সিন বর্ণনা, স্পিকার লেবেল, শিরোনাম, তারকাচিহ্ন (* #) বা মার্কডাউন একদমই ব্যবহার করবে না।' + LF +
+        '- ভয়েস জেনারেট করার উপযোগী প্রপার ইমোশন বোঝাবে শব্দচয়ন, বাক্যের ছন্দ এবং ! ? … চিহ্ন দিয়ে।' + LF +
+        '- প্রপার পজিং (বিরতি) বোঝাবে "…", কমা (,) ও ড্যাশ (—) দিয়ে বাক্যের ভেতরেই।' + LF +
+        '- পুরো স্ক্রিপ্ট হবে বাল্ক স্টাইলে: লম্বা অনুচ্ছেদে ধারাবাহিক গদ্য। প্রতি বাক্যের পর নতুন লাইন করবে না, ছোট ছোট টুকরো করে লিখবে না। শুধু দৃশ্য বা বড় মোড় বদলালে একটা ফাঁকা লাইন দিয়ে নতুন অনুচ্ছেদ।' + LF +
+        '- স্বাভাবিক, আকর্ষণীয় ও প্রাণবন্ত কথ্য বাংলা ভাষা।' +
+        (extra ? (LF + '- ইউজারের বিশেষ নির্দেশ: ' + extra) : '');
+
+      var finalScript = '', wGuide = '';
+      for (var t2 = 0; t2 < 2; t2++) {
+        var step2Prompt = isPolish
+          ? ('নিচের অগোছালো/আনরেডি স্ক্রিপ্টটিকে সম্পূর্ণ এডিট করে ভয়েস জেনারেট করার উপযোগী একটি নিখুঁত, রেডি-টু-ইউজ বাল্ক স্ক্রিপ্ট বানাও। মূল তথ্য ও গল্প ঠিক রেখে ভাষা মসৃণ, আকর্ষণীয় ও প্রাণবন্ত করো।' + LF +
+             'অগোছালো স্ক্রিপ্ট:' + LF + rawScript.slice(0, 7500) + LF +
+             scriptRules + (wGuide ? (LF + 'বসের সংশোধনের নির্দেশ: ' + wGuide) : '') + LF +
+             'শুধু ফাইনাল বাল্ক স্ক্রিপ্ট দাও, আগে-পরে কোনো ভূমিকা বা মন্তব্য লিখবে না।')
+          : ('টপিক: "' + detectedTopic + '"' + LF +
+             'রিসার্চ তথ্য: ' + JSON.stringify(analysisData) + LF +
+             'প্রায় ' + dur + ' মিনিটের (আনুমানিক ' + (dur * 130) + ' শব্দ) পূর্ণাঙ্গ স্ক্রিপ্ট লেখো।' + LF +
+             scriptRules + LF +
+             (isStory
+               ? '- শুরুতে জোরালো হুক, তারপর চরিত্র ও সংলাপসহ গল্প। সংলাপ উদ্ধৃতিচিহ্নে (“…”) গদ্যের ভেতরেই লিখবে।'
+               : '- শুরুতে জোরালো হুক, মাঝে আকর্ষণীয় তথ্য ও উদাহরণ, শেষে লাইক-সাবস্ক্রাইবের আহ্বান।') +
+             (wGuide ? (LF + 'বসের সংশোধনের নির্দেশ: ' + wGuide) : '') + LF +
+             'শুধু ফাইনাল বাল্ক স্ক্রিপ্ট দাও, আগে-পরে কোনো ভূমিকা বা মন্তব্য লিখবে না।');
+
+        var wRes = await runAgentStep('writer', step2Prompt, false, false, isPolish ? 'ভয়েস-রেডি এডিটিং' : 'নতুন বাল্ক স্ক্রিপ্ট');
+        finalScript = cleanBulkScript(wRes.text);
+        var b2 = await bossCheck('বাল্ক স্ক্রিপ্ট', finalScript.slice(0, 3500), 'writer');
+        if (b2.approved) break;
+        wGuide = b2.guidance || 'কোনো ব্র্যাকেট রাখবে না, প্রপার পজ ও ইমোশনসহ বাল্ক স্টাইলে লেখো।';
+      }
+
+      // ধাপ ৩: প্রপার SEO ও ৩-ধরনের ট্রেন্ডিং হ্যাশট্যাগ জেনারেটর
+      var seoPrompt =
+        'আজকের তারিখ: ' + todayStr + '।' + LF +
+        'ভিডিওর টপিক: "' + detectedTopic + '"' + LF +
+        'ফাইনাল স্ক্রিপ্টের অংশ: ' + finalScript.slice(0, 2600) + LF +
+        'এই ভিডিওর জন্য একটি প্রপার, ভেরিফায়েড ইউটিউব SEO প্যাক বানাও (বাংলায়):' + LF +
+        '১) titles: ঠিক ৫টি ক্লিকবেট ধাঁচের কিন্তু টপিকের সাথে সত্যিই মেলে এমন সার্চেবল টাইটেল (মানুষ যা সার্চ করে সেই কিওয়ার্ডযুক্ত)।' + LF +
+        '২) thumbnail: এই টাইটেলগুলোর সাথে মানানসই থাম্বনেল ভিজ্যুয়াল আইডিয়া ও থাম্বনেলের ওপর লেখার ছোট ক্যাচি টেক্সট।' + LF +
+        '৩) description: ১৫০-২২০ শব্দের SEO-ফ্রেন্ডলি ডিসক্রিপশন।' + LF +
+        '৪) wb_trending_hashtags: গত ১০ দিন থেকে ১ মাসের মধ্যে পশ্চিমবঙ্গে (West Bengal) সবচেয়ে বেশি ট্রেন্ডিং চলছে এমন বিষয় রিলেটেড ঠিক ১০টি হ্যাশট্যাগ (# সহ)।' + LF +
+        '৫) topic_hashtags: এই ভিডিওর টপিক ও স্ক্রিপ্ট রিলেটেড ঠিক ৭ থেকে ৮টি হ্যাশট্যাগ (# সহ)।' + LF +
+        '৬) world_trending_hashtags: গত ১০ দিন থেকে ১ মাসের মধ্যে গোটা বিশ্বে (Global/World) সবচেয়ে বেশি ট্রেন্ডিং চলছে এমন বিষয় রিলেটেড ঠিক ৮ থেকে ৯টি হ্যাশট্যাগ (# সহ)।' + LF +
+        '৭) tags: ১৫টি ইউটিউব সার্চ ট্যাগ (# ছাড়া)।' + LF +
+        'আগে-পরে কিছু না লিখে শুধু এই JSON দাও:' + LF +
+        '{"titles":["৫টি টাইটেল"],"best_title_index":0,"thumbnail":{"visual":"থাম্বনেলে কী দেখাবে","text":"থাম্বনেলের ওপর ছোট লেখা"},"description":"...","wb_trending_hashtags":["#..."],"topic_hashtags":["#..."],"world_trending_hashtags":["#..."],"tags":["১৫টি ট্যাগ"]}';
+
+      var seoRes = await runAgentStep('seo', seoPrompt, useWeb, true, 'টাইটেল, থাম্বনেল ও ৩-স্তরের হ্যাশট্যাগ');
+      var seoData = seoRes.data || {};
+
+      // ধাপ ৪: ভেরিফিকেশন চেকার
+      var chkRes = await runAgentStep(
+        'checker',
+        'ভালো করে ভেরিফাই করো:' + LF +
+        '১) স্ক্রিপ্টে কোনো ব্র্যাকেট আছে কি না এবং ভয়েস জেনারেটের জন্য প্রপার পজ ও ইমোশন আছে কি না।' + LF +
+        '২) টাইটেল ও থাম্বনেল একসাথে মিলছে কি না এবং মানুষ সার্চ করে এমন কিওয়ার্ড আছে কি না।' + LF +
+        '৩) ওয়েস্ট বেঙ্গল ট্রেন্ডিং (১০টি), টপিক রিলেটেড (৭-৮টি) এবং ওয়ার্ল্ড ট্রেন্ডিং (৮-৯টি) হ্যাশট্যাগ ঠিকমতো আছে কি না।' + LF +
+        'SEO প্যাক: ' + JSON.stringify(seoData) + LF +
+        'শুধু এই JSON দাও: {"verdict":"ভেরিফায়েড / পাস","score":92,"note":"২ লাইনে চূড়ান্ত ভেরিফিকেশন রিপোর্ট"}',
+        false,
+        true,
+        'ফুল প্যাক ভেরিফিকেশন'
+      );
+      var chkData = chkRes.data || {};
+
+      // চূড়ান্ত বস অনুমোদন
+      var finBoss = await bossCheck('চূড়ান্ত ভেরিফায়েড প্যাক', JSON.stringify({ seo: seoData, check: chkData }), 'checker');
+
+      $('live-hd').textContent = '✅ এজেন্ট টিমের কাজ সম্পূর্ণ হয়েছে!';
+      $('ag-status').textContent = '✅ পুরো ভেরিফায়েড ফাইনাল প্যাক রেডি! নিচে দেখুন।';
+
+      var titles = seoData.titles || [];
+      var bestIdx = typeof seoData.best_title_index === 'number' ? seoData.best_title_index : 0;
+      var thumb = seoData.thumbnail || {};
+      var wbTags = seoData.wb_trending_hashtags || [];
+      var topicTags = seoData.topic_hashtags || [];
+      var worldTags = seoData.world_trending_hashtags || [];
+      var allHashtags = wbTags.concat(topicTags, worldTags);
+      var searchTags = seoData.tags || [];
+
+      var fullPackText =
+        '=== ফাইনাল টাইটেল ===' + LF + titles.join(LF) + LF + LF +
+        '=== থাম্বনেল আইডিয়া ===' + LF + 'দৃশ্য: ' + (thumb.visual || '') + LF + 'টেক্সট: ' + (thumb.text || '') + LF + LF +
+        '=== SEO ডিসক্রিপশন ===' + LF + (seoData.description || '') + LF + LF +
+        '=== ওয়েস্ট বেঙ্গল ট্রেন্ডিং হ্যাশট্যাগ ===' + LF + wbTags.join(' ') + LF + LF +
+        '=== টপিক রিলেটেড হ্যাশট্যাগ ===' + LF + topicTags.join(' ') + LF + LF +
+        '=== ওয়ার্ল্ড ট্রেন্ডিং হ্যাশট্যাগ ===' + LF + worldTags.join(' ') + LF + LF +
+        '=== ইউটিউব সার্চ ট্যাগ ===' + LF + searchTags.join(', ') + LF + LF +
+        '=== রেডি-টু-ইউজ বাল্ক স্ক্রিপ্ট ===' + LF + finalScript;
+
+      var outHtml = '';
+      outHtml += '<div class="card" style="border-color:var(--ok)"><h2>📦 ভেরিফায়েড ফাইনাল প্যাক রেডি!</h2>' +
+        '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">চেকার: <b>' + esc(chkData.verdict || 'পাস') + ' (' + bn(chkData.score || 90) + '/১০০)</b> • বস: <b>' + (finBoss.approved ? '✅ অ্যাপ্রুভ' : '⚠️ নোট') + '</b></div>' +
+        '<div style="font-size:13px">' + esc(chkData.note || finBoss.comment || '') + '</div>' +
+        makeCopyBtn(fullPackText, '📋 পুরো ফাইনাল প্যাক একসাথে কপি করুন') + '</div>';
+
+      outHtml += '<div class="card"><h2>📜 রেডি-টু-ইউজ বাল্ক স্ক্রিপ্ট (ভয়েস-রেডি, ব্র্যাকেট-মুক্ত)</h2>' +
+        '<div class="script-out">' + esc(finalScript) + '</div>' + makeCopyBtn(finalScript, '📋 স্ক্রিপ্ট কপি করুন') + '</div>';
+
+      outHtml += '<div class="card"><h2>🏷️ ৫টি ক্লিকবেট ও সার্চেবল টাইটেল + 🖼️ থাম্বনেল</h2>' +
+        titles.map(function (t, idx) {
+          return '<div class="f-row"><b>' + (idx === bestIdx ? '⭐ ' : '') + bn(idx + 1) + '. ' + esc(t) + '</b></div>';
+        }).join('') +
+        '<div class="f-row" style="margin-top:6px"><b>🖼️ থাম্বনেল আইডিয়া:</b> ' + esc(thumb.visual || '') + '<br><b>✍️ থাম্বনেল টেক্সট:</b> ' + esc(thumb.text || '') + '</div>' +
+        makeCopyBtn(titles.join(LF), '📋 টাইটেল কপি করুন') + '</div>';
+
+      outHtml += '<div class="card"><h2>#️⃣ ৩-স্তরের হ্যাশট্যাগ প্যাক</h2>' +
+        '<div class="sub-hd">📍 ওয়েস্ট বেঙ্গল ট্রেন্ডিং (গত ১০ দিন – ১ মাস) [' + bn(wbTags.length) + 'টি]</div>' +
+        '<div class="tags">' + wbTags.map(function (h) { return '<span>' + esc(h) + '</span>'; }).join('') + '</div>' +
+        makeCopyBtn(wbTags.join(' '), '📋 WB ট্রেন্ডিং কপি') +
+        '<div class="sub-hd">🎯 টপিক রিলেটেড [' + bn(topicTags.length) + 'টি]</div>' +
+        '<div class="tags">' + topicTags.map(function (h) { return '<span>' + esc(h) + '</span>'; }).join('') + '</div>' +
+        makeCopyBtn(topicTags.join(' '), '📋 টপিক হ্যাশট্যাগ কপি') +
+        '<div class="sub-hd">🌍 ওয়ার্ল্ড / গ্লোবাল ট্রেন্ডিং [' + bn(worldTags.length) + 'টি]</div>' +
+        '<div class="tags">' + worldTags.map(function (h) { return '<span>' + esc(h) + '</span>'; }).join('') + '</div>' +
+        makeCopyBtn(worldTags.join(' '), '📋 ওয়ার্ল্ড ট্রেন্ডিং কপি') +
+        '<div style="margin-top:8px">' + makeCopyBtn(allHashtags.join(' '), '📋 সব হ্যাশট্যাগ একসাথে কপি') + '</div></div>';
+
+      outHtml += '<div class="card"><h2>📝 SEO ডিসক্রিপশন ও সার্চ ট্যাগ</h2>' +
+        '<div style="white-space:pre-wrap;font-size:14px">' + esc(seoData.description || '') + '</div>' +
+        makeCopyBtn(seoData.description || '', '📋 ডিসক্রিপশন কপি') +
+        '<div class="sub-hd">🔖 ইউটিউব সার্চ ট্যাগ</div>' +
+        '<div class="tags">' + searchTags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        makeCopyBtn(searchTags.join(', '), '📋 ট্যাগ কপি') + '</div>';
+
+      $('ag-output').innerHTML = outHtml;
+    } catch (err) {
+      $('ag-status').textContent = '⚠️ সমস্যা হয়েছে: ' + err.message;
+    } finally {
+      clearInterval(liveTimer);
+      isGenerating = false;
+      $('btn-run-team').disabled = false;
+    }
+  }
+
+  function init() {
+    $('btn-new-chat').addEventListener('click', startNewChat);
+    $('btn-del-history').addEventListener('click', deleteHistory);
+    $('btn-settings').addEventListener('click', openSettings);
+    $('btn-chat').addEventListener('click', function () { setMode('chat'); });
+    $('btn-research').addEventListener('click', function () { setMode('research'); });
+    $('btn-agent').addEventListener('click', function () { setMode('agent'); });
+    $('sub-polish').addEventListener('click', function () { setAgentSubMode('polish'); });
+    $('sub-topic').addEventListener('click', function () { setAgentSubMode('topic'); });
+    $('send-btn').addEventListener('click', sendMessage);
+    $('btn-run-team').addEventListener('click', runAgentTeam);
+    $('btn-test-key').addEventListener('click', testApiKey);
+    $('btn-close-settings').addEventListener('click', closeSettings);
+    $('btn-save-settings').addEventListener('click', saveSettings);
+
+    $('settings-modal').addEventListener('click', function (e) {
+      if (e.target === $('settings-modal')) closeSettings();
+    });
+
+    function safeCopy(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt).catch(function () { return fallbackCopy(txt); });
+      }
+      return fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error('copy failed'));
+        } catch (e) { reject(e); }
+      });
+    }
+
+    $('ag-output').addEventListener('click', async function (e) {
+      var b = e.target.closest('[data-copy]');
+      if (!b) return;
+      var orig = b.textContent;
+      try {
+        await safeCopy(copyStore[b.dataset.copy]);
+        b.textContent = '✅ কপি হয়েছে!';
+      } catch (err) {
+        b.textContent = 'কপি করা যায়নি';
+      }
+      setTimeout(function () { b.textContent = orig; }, 1500);
+    });
+
+    $('prompt-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    drawBoard();
+    loadHistoryFromStorage();
+    if (getSettings().keys.length === 0) {
+      openSettings();
+    }
+    var deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var instBtn = $('btn-install-app');
+      if (instBtn) instBtn.style.display = 'inline-block';
+    });
+    if ($('btn-install-app')) {
+      $('btn-install-app').addEventListener('click', async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(function () {});
+        deferredInstallPrompt = null;
+        $('btn-install-app').style.display = 'none';
+      });
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
