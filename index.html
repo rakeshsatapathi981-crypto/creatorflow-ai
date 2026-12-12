@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CreatorFlow AI</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Header */
+    header { background: var(--card); padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .badge { background: #dcfce7; color: #15803d; font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-sm { background: #f9fafb; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-sm:active { transform: scale(0.97); }
+    .btn-install { background: var(--success); color: #fff; border: none; display: none; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tab-btn { padding: 9px 4px; border: 1px solid var(--border); background: #f9fafb; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; text-align: center; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Main Content */
+    main { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; }
+    .panel { display: none; flex-direction: column; flex: 1; gap: 10px; }
+    .panel.active { display: flex; }
+
+    /* Chat */
+    .chat-box { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+    .welcome { text-align: center; color: var(--muted); margin: auto; padding: 20px; }
+    .welcome h3 { color: var(--text); margin-bottom: 6px; }
+    .msg { max-width: 92%; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-wrap: break-word; position: relative; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; width: 100%; }
+    .msg.error { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .msg-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .copy-btn { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .copy-btn:active { background: #dbeafe; }
+
+    /* Chat Input Area */
+    .chat-controls { background: var(--card); padding: 10px 12px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 12px; color: var(--text); }
+    .checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #f9fafb; }
+    .input-row input:focus, textarea:focus, select:focus { border-color: var(--primary); background: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-block { width: 100%; padding: 12px; }
+
+    /* Cards for Research & Agent */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card h4 { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .output-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; min-height: 80px; }
+    .output-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; border: 1px solid var(--border); }
+    .status-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); width: 100%; max-width: 420px; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal h3 { font-size: 17px; }
+    .field-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <img src="./icon-192.png" alt="Logo" onerror="this.style.display='none'" />
+        <span>CreatorFlow AI</span>
+        <span class="badge">FREE</span>
+      </div>
+      <span id="activeModelBadge" style="font-size:11px; color:var(--muted); font-weight:600;"></span>
+    </div>
+    <div class="action-row">
+      <button class="btn-sm" onclick="newChat()">+ নিউ চ্যাট</button>
+      <button class="btn-sm" onclick="clearHistory()">🗑️ হিস্ট্রি মুছুন</button>
+      <button class="btn-sm btn-install" id="installBtn">📲 ইনস্টল</button>
+      <button class="btn-sm" onclick="openSettings()">⚙️ API সেটিংস</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('chat', this)">💬 সাধারণ চ্যাট</button>
+    <button class="tab-btn" onclick="switchTab('research', this)">🔍 টপিক রিসার্চ</button>
+    <button class="tab-btn" onclick="switchTab('agent', this)">🤖 এজেন্ট টিম</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: সাধারণ চ্যাট -->
+    <section id="tab-chat" class="panel active">
+      <div id="chatBox" class="chat-box">
+        <div class="welcome">
+          <h3>স্বাগতম! 👋</h3>
+          <p>যেকোনো প্রশ্ন করুন বা কনটেন্ট নিয়ে কথা বলুন।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: টপিক রিসার্চ -->
+    <section id="tab-research" class="panel">
+      <div class="card">
+        <h4>🔍 টপিক রিসার্চ (⭐ মাই ফেভারিট স্টোরিটেলিং মোড)</h4>
+        <textarea id="researchTopic" rows="3" placeholder="আপনার টপিক বা গল্পের আইডিয়া লিখুন (যেমন: গভীর রাতের সাউন্ড স্টুডিও হরর গল্প)..."></textarea>
+        <div>
+          <label class="field-label">গল্পের ধরন বেছে নিন:</label>
+          <select id="researchStyle">
+            <option value="single">🎧 একটানা সাসপেন্স ও সাইকোলজিক্যাল টুইস্ট (Type 1)</option>
+            <option value="parts">📖 PART 1 ও PART 2 সিরিজ স্টোরি (Type 2)</option>
+          </select>
+        </div>
+        <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="researchSearch" /> 🌐 লাইভ গুগল সার্চ ব্যবহার করুন
+        </label>
+        <button class="btn-primary btn-block" id="researchBtn" onclick="runResearch()">✨ রিসার্চ ও স্টোরি তৈরি করুন</button>
+      </div>
+
+      <div id="researchOutputCard" class="card" style="display:none;">
+        <h4>📝 আউটপুট</h4>
+        <div id="researchOutput" class="output-box"></div>
+        <div class="output-actions">
+          <button class="copy-btn" onclick="copyText('researchOutput', this)">📋 কপি করুন</button>
+          <button class="copy-btn" onclick="sendToAgent()">🚀 এজেন্ট টিমে পাঠান</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: এজেন্ট টিম -->
+    <section id="tab-agent" class="panel">
+      <div class="card">
+        <h4>🤖 এজেন্ট টিম (রেডি-টু-ইউজ ফাইনাল স্ক্রিপ্ট)</h4>
+        <textarea id="agentInput" rows="4" placeholder="রিসার্চ করা টপিক, ড্রাফট বা গল্পের মূল বিষয় এখানে দিন..."></textarea>
+        <input type="text" id="agentInstruction" placeholder="বিশেষ নির্দেশনা (ঐচ্ছিক)—যেমন: একটু আবেগী বা সাসপেন্স টোন রাখবে" />
+        <div>
+          <label class="field-label">ফাইনাল আউটপুট স্টাইল:</label>
+          <select id="agentStyle">
+            <option value="single">🎧 একটানা ভয়েসওভার স্টোরি + টুইস্ট (Type 1)</option>
+            <option value="parts">📖 PART 1 ও PART 2 সিরিজ স্টোরি (Type 2)</option>
+          </select>
+        </div>
+        <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="agentSearch" checked /> 🌐 এজেন্টরা ওয়েব সার্চ ব্যবহার করবে (WB ও গ্লোবাল ট্রেন্ডিং খুঁজতে)
+        </label>
+        <button class="btn-primary btn-block" id="agentBtn" onclick="runAgentTeam()">▶️ এজেন্ট টিম চালু করুন</button>
+      </div>
+
+      <div class="card">
+        <h4>👥 লাইভ টিম বোর্ড</h4>
+        <div class="status-row">
+          <span id="stResearcher" class="status-pill">🔍 অ্যানালাইজার / রিসার্চার • ⚪ অপেক্ষায়</span>
+          <span id="stEditor" class="status-pill">✍️ ফাইনাল স্ক্রিপ্ট এডিটর • ⚪ অপেক্ষায়</span>
+        </div>
+      </div>
+
+      <div id="agentOutputCard" class="card" style="display:none;">
+        <h4>🎬 ফাইনাল রেডি-টু-ইউজ স্ক্রিপ্ট ও ট্যাগ</h4>
+        <div id="agentOutput" class="output-box"></div>
+        <div class="output-actions">
+          <button class="copy-btn" onclick="copyText('agentOutput', this)">📋 সম্পূর্ণ কপি করুন</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chat Bottom Bar -->
+  <div id="chatControls" class="chat-controls">
+    <div class="checks">
+      <label><input type="checkbox" id="thinkingMode" checked /> 🧠 থিংকিং মোড (গভীর বিশ্লেষণ)</label>
+      <label><input type="checkbox" id="chatSearch" /> 🌐 লাইভ গুগল সার্চ</label>
+    </div>
+    <div class="input-row">
+      <input type="text" id="chatInput" placeholder="এখানে আপনার প্রশ্ন বা টপিক লিখুন..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="btn-primary" id="sendBtn" onclick="sendChat()">পাঠান</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-bg">
+    <div class="modal">
+      <h3>⚙️ API ও মডেল সেটিংস</h3>
+      <div>
+        <label class="field-label">Google AI Studio API Key:</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        <p class="hint">আপনার Key শুধুমাত্র আপনার ফোনেই সেভ থাকবে।</p>
+      </div>
+      <div>
+        <label class="field-label">অ্যাক্টিভ মডেল (অটো-আপডেট):</label>
+        <div style="display:flex; gap:6px;">
+          <select id="modelSelect"></select>
+          <button class="btn-sm" onclick="fetchLiveModels(true)">🔄 লোড</button>
+        </div>
+        <p id="modelStatus" class="hint" style="margin-top:4px;">কোনো মডেল বন্ধ হলে অ্যাপ নিজে থেকেই চালু থাকা লেটেস্ট মডেল বেছে নেবে।</p>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="btn-sm" onclick="closeSettings()">বন্ধ করুন</button>
+        <button class="btn-primary" onclick="saveSettings()">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+  let apiKey = localStorage.getItem('cf_api_key') || '';
+  let selectedModel = localStorage.getItem('cf_model') || DEFAULT_MODELS[0];
+  let availableModels = JSON.parse(localStorage.getItem('cf_models_list') || 'null') || DEFAULT_MODELS;
+  let chatHistory = JSON.parse(localStorage.getItem('cf_chat_history') || '[]');
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'inline-flex';
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').style.display = 'none';
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function updateModelBadge() {
+    document.getElementById('activeModelBadge').textContent = '⚡ ' + selectedModel;
+  }
+  function populateModelSelect() {
+    const sel = document.getElementById('modelSelect');
+    sel.innerHTML = '';
+    const list = [...new Set([selectedModel, ...availableModels])];
+    list.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      if (m === selectedModel) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('chatControls').style.display = (tab === 'chat') ? 'block' : 'none';
+  }
+  function openSettings() {
+    document.getElementById('apiKeyInput').value = apiKey;
+    populateModelSelect();
+    document.getElementById('settingsModal').classList.add('open');
+  }
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+  async function saveSettings() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    selectedModel = document.getElementById('modelSelect').value;
+    localStorage.setItem('cf_api_key', apiKey);
+    localStorage.setItem('cf_model', selectedModel);
+    updateModelBadge();
+    if (apiKey) await fetchLiveModels(false);
+    closeSettings();
+  }
+
+  async function fetchLiveModels(showMsg = false) {
+    const key = document.getElementById('apiKeyInput').value.trim() || apiKey;
+    const statusEl = document.getElementById('modelStatus');
+    if (!key) {
+      if (showMsg) statusEl.textContent = 'আগে API Key বসান।';
+      return [];
+    }
+    if (showMsg) statusEl.textContent = 'গুগল সার্ভার থেকে চালু মডেল খোঁজা হচ্ছে...';
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if (!res.ok || !data.models) throw new Error(data.error?.message || 'মডেল লোড করা যায়নি');
+
+      const models = data.models
+        .filter(m => m.supportedGenerationMethods?.includes('generateContent') && m.name.includes('gemini'))
+        .map(m => m.name.replace('models/', ''))
+        .sort((a, b) => {
+          const aFlash = a.includes('flash') ? 1 : 0;
+          const bFlash = b.includes('flash') ? 1 : 0;
+          if (aFlash !== bFlash) return bFlash - aFlash;
+          return b.localeCompare(a, undefined, { numeric: true });
+        });
+
+      if (models.length > 0) {
+        availableModels = models;
+        localStorage.setItem('cf_models_list', JSON.stringify(models));
+        if (!models.includes(selectedModel)) {
+          selectedModel = models[0];
+          localStorage.setItem('cf_model', selectedModel);
+          updateModelBadge();
+        }
+        populateModelSelect();
+        if (showMsg) statusEl.textContent = `✅ ${models.length}টি চালু মডেল পাওয়া গেছে!`;
+      }
+      return models;
+    } catch (err) {
+      if (showMsg) statusEl.textContent = '⚠️ ' + err.message;
+      return [];
+    }
+  }
+
+  async function callGemini(prompt, systemInstruction = '', useSearch = false, retryCount = 0) {
+    if (!apiKey) {
+      openSettings();
+      throw new Error('আগে ⚙️ API সেটিংস থেকে আপনার Google AI Studio API Key সেভ করুন।');
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const body = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }]
+    };
+    if (systemInstruction) {
+      body.systemInstruction = { parts: [{ text: systemInstruction }] };
+    }
+    if (useSearch) {
+      body.tools = [{ google_search: {} }];
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      const errMsg = data.error?.message || 'API এরর হয়েছে';
+      if (retryCount < 2 && (res.status === 404 || /no longer available|not found|deprecated/i.test(errMsg))) {
+        const live = await fetchLiveModels(false);
+        const nextModel = live.find(m => m !== selectedModel) || DEFAULT_MODELS.find(m => m !== selectedModel);
+        if (nextModel) {
+          selectedModel = nextModel;
+          localStorage.setItem('cf_model', selectedModel);
+          updateModelBadge();
+          return callGemini(prompt, systemInstruction, useSearch, retryCount + 1);
+        }
+      }
+      if (useSearch && retryCount < 2 && /tool|search/i.test(errMsg)) {
+        return callGemini(prompt, systemInstruction, false, retryCount + 1);
+      }
+      throw new Error(errMsg);
+    }
+
+    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || 'কোনো উত্তর পাওয়া যায়নি।';
+    return text.trim();
+  }
+
+  function getStorySystemPrompt(style, includeTags = false) {
+    const structureRule = style === 'parts'
+      ? `গল্পটি ঠিক দুটি অংশে লিখবে: "PART 1" এবং "PART 2"।
+- PART 1 এমন এক ভয়ংকর ক্লিফহ্যাঙ্গারে শেষ করবে যাতে দর্শক PART 2 শুনতে বাধ্য হয়।
+- PART 2-এ মূল রহস্য উন্মোচন করবে এবং শেষে গায়ে কাঁটা দেওয়া আবেগী বা ভয়ংকর টুইস্ট দেবে।`
+      : `গল্পটি শুরু থেকে শেষ পর্যন্ত একটানা, টানটান সাসপেন্স নিয়ে লিখবে এবং একদম শেষ প্যারাগ্রাফে এমন একটি মনস্তাত্ত্বিক (Psychological) বা অপ্রত্যাশিত টুইস্ট দেবে যা শ্রোতাকে চমকে দেবে।`;
+
+    const tagRule = includeTags
+      ? `\n\nগল্পের একদম শেষে আলাদা করে নিচের অংশগুলো দেবে:
+📌 ভাইরাল টাইটেল আইডিয়া (৩টি)
+🏷️ SEO ট্যাগস (পশ্চিমবঙ্গ ও গ্লোবাল বাংলা অডিয়েন্সের জন্য)
+#️⃣ ট্রেন্ডিং হ্যাশট্যাগস (WB ও Global)`
+      : '';
+
+    return `তুমি একজন মাস্টার বাংলা অডিও-স্টোরিটেলার ও স্ক্রিপ্ট রাইটার।
+তোমার লেখার নিয়মাবলি (অবশ্যই মেনে চলবে):
+1. কোনো নাটকের স্ক্রিপ্ট ফরম্যাট ব্যবহার করবে না। কোনো [দৃশ্য ১], (০:১৫ - ১:৩০), (হাঁপাচ্ছে), (ক্যামেরা অ্যাঙ্গেল), বা শেষে "প্রোডাকশন টিপস" লিখবে না।
+2. শুরুতে একটি আকর্ষণীয় টাইটেল দেবে, তারপর সরাসরি গল্পে ঢুকে যাবে—যেন এটি সরাসরি ভয়েসওভার বা পডকাস্ট হিসেবে পড়া যায়।
+3. ছোট, ধারালো ও দৃশ্যমান বাক্য ব্যবহার করবে। সাউন্ড বা আবহকে গল্পের ভাষার ভেতরেই মিশিয়ে দেবে (যেমন: "ঠক... ঠক... ঠক...", "চারদিকে নিস্তব্ধতা")।
+4. চেনা ক্লিশে ভূতের গল্প না লিখে আধুনিক, সাইকোলজিক্যাল, রহস্যময় ও বাস্তবসম্মত প্লট তৈরি করবে।
+5. ${structureRule}${tagRule}`;
+  }
+
+  async function copyText(elId, btn) {
+    const text = typeof elId === 'string' ? document.getElementById(elId).innerText : elId;
+    try {
+      await navigator.clipboard.writeText(text);
+     
