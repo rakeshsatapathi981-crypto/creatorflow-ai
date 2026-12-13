@@ -200,7 +200,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 </div></div>
 
 <script>
-const FM=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
+const FM=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash','gemini-2.5-flash-lite'];
 let key=localStorage.getItem('cf_api_key')||'';
 let mod=localStorage.getItem('cf_model')||FM[0];
 if(!FM.includes(mod)){mod=FM[0];localStorage.setItem('cf_model',mod);}
