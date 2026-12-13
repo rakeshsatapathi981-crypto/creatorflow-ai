@@ -9,69 +9,97 @@
 <meta name="theme-color" content="#1d4ed8">
 <style>
 :root{--p:#1d4ed8;--bg:#f3f4f6;--c:#fff;--t:#111827;--m:#6b7280;--b:#e5e7eb}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:var(--bg);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{background:var(--c);padding:10px 12px;border-bottom:1px solid var(--b)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
-.brand img{width:28px;height:28px;border-radius:6px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}
+.brand img{width:26px;height:26px;border-radius:6px}
 .badge{background:#dcfce7;color:#15803d;font-size:11px;padding:2px 7px;border-radius:99px}
-.btn{background:#f9fafb;border:1px solid var(--b);color:var(--t);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.btn{background:#f9fafb;border:1px solid var(--b);color:var(--t);padding:6px 9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
 .btn-p{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
 .btn-p:disabled{opacity:.6}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:var(--c);border-bottom:1px solid var(--b)}
-.tab{padding:9px 4px;border:1px solid var(--b);background:#f9fafb;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px 10px;background:var(--c);border-bottom:1px solid var(--b)}
+.tab{padding:8px 2px;border:1px solid var(--b);background:#f9fafb;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;text-align:center}
 .tab.active{background:var(--p);color:#fff;border-color:var(--p)}
-main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column}
 .panel{display:none;flex-direction:column;gap:10px;flex:1}
 .panel.active{display:flex}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.msg{padding:12px;border-radius:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{padding:11px;border-radius:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
 .msg.user{align-self:flex-end;background:var(--p);color:#fff;max-width:88%}
 .msg.ai{background:var(--c);border:1px solid var(--b);width:100%}
 .msg.err{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
-.bar{background:var(--c);padding:10px 12px;border-top:1px solid var(--b)}
-input[type=text],input[type=password],textarea,select{width:100%;padding:10px;border:1px solid var(--b);border-radius:10px;font-size:14px;background:#f9fafb}
-.out{background:#f9fafb;border:1px solid var(--b);border-radius:10px;padding:12px;font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:70px}
-.pill{background:#f3f4f6;border:1px solid var(--b);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
+.bar{background:var(--c);padding:9px 10px;border-top:1px solid var(--b)}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;padding:9px;border:1px solid var(--b);border-radius:9px;font-size:13px;background:#f9fafb}
+.out{background:#f9fafb;border:1px solid var(--b);border-radius:10px;padding:12px;font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:70px;word-wrap:break-word}
+.pill{background:#f3f4f6;border:1px solid var(--b);padding:5px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
 .modal.open{display:flex}
-.mbox{background:var(--c);width:100%;max-width:400px;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.mbox{background:var(--c);width:100%;max-width:420px;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:90dvh;overflow-y:auto}
+.preview-img{max-width:100%;max-height:220px;border-radius:10px;object-fit:contain;border:1px solid var(--b);display:none;margin:0 auto}
+label.lbl{font-size:12px;font-weight:600;color:var(--m);display:block;margin-bottom:3px}
 </style>
 </head>
 <body>
 <header>
-  <div class="row" style="margin-bottom:8px">
-    <div class="brand"><img src="./icon-192.png" onerror="this.style.display='none'"><span>CreatorFlow AI</span><span class="badge">v2</span></div>
+  <div class="row" style="margin-bottom:7px">
+    <div class="brand"><img src="./icon-192.png" onerror="this.style.display='none'"><span>CreatorFlow AI</span><span class="badge">v4</span></div>
     <span id="mBadge" style="font-size:11px;color:var(--m);font-weight:600"></span>
   </div>
   <div class="row" style="justify-content:flex-start">
     <button class="btn" onclick="newChat()">+ নিউ চ্যাট</button>
-    <button class="btn" onclick="clearHist()">🗑️ হিস্ট্রি</button>
+    <button class="btn" onclick="openMem()">🧠 মেমোরি</button>
     <button class="btn" id="instBtn" style="display:none;background:#10b981;color:#fff;border:none">📲 ইনস্টল</button>
     <button class="btn" onclick="openSet()">⚙️ API সেটিংস</button>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="tab active" onclick="goTab('chat',this)">💬 সাধারণ চ্যাট</button>
-  <button class="tab" onclick="goTab('research',this)">🔍 টপিক রিসার্চ</button>
-  <button class="tab" onclick="goTab('agent',this)">🤖 এজেন্ট টিম</button>
+  <button class="tab active" onclick="goTab('chat',this)">💬 চ্যাট</button>
+  <button class="tab" onclick="goTab('research',this)">🔍 রিসার্চ</button>
+  <button class="tab" onclick="goTab('agent',this)">🤖 এজেন্ট</button>
+  <button class="tab" onclick="goTab('image',this)">📸 ইমেজ</button>
 </nav>
 
 <main>
-  <section id="t-chat" class="panel active"><div id="chatBox" style="display:flex;flex-direction:column;gap:10px;flex:1"></div></section>
+  <!-- 1. CHAT -->
+  <section id="t-chat" class="panel active">
+    <div id="chatBox" style="display:flex;flex-direction:column;gap:10px;flex:1"></div>
+  </section>
 
+  <!-- 2. TOPIC RESEARCH -->
   <section id="t-research" class="panel">
     <div class="card">
-      <b>🔍 টপিক রিসার্চ (⭐ মাই ফেভারিট মোড)</b>
-      <textarea id="rTopic" rows="3" placeholder="টপিক বা গল্পের আইডিয়া লিখুন..."></textarea>
-      <select id="rStyle">
-        <option value="single">🎧 একটানা সাসপেন্স + টুইস্ট (Type 1)</option>
-        <option value="parts">📖 PART 1 ও PART 2 সিরিজ (Type 2)</option>
-      </select>
-      <label style="font-size:13px"><input type="checkbox" id="rSearch"> 🌐 লাইভ গুগল সার্চ</label>
-      <button class="btn-p" id="rBtn" onclick="runResearch()">✨ রিসার্চ ও স্টোরি তৈরি করুন</button>
+      <b>🔍 টপিক রিসার্চ (সিনেমাটিক স্টোরি ইঞ্জিন)</b>
+      <textarea id="rTopic" rows="3" placeholder="গল্পের টপিক বা আইডিয়া লিখুন (যেমন: রাত ৩টের ফোন কল হরর গল্প)..."></textarea>
+      <div class="grid2">
+        <div>
+          <label class="lbl">কয়টি পার্ট চান?</label>
+          <select id="rParts" onchange="toggleCustom('rParts','rCustom')">
+            <option value="1">সম্পূর্ণ গল্প (কোনো পার্ট নেই)</option>
+            <option value="2" selected>২টি পার্ট (Part 1 & 2)</option>
+            <option value="3">৩টি পার্ট (Part 1, 2, 3)</option>
+            <option value="custom">কাস্টম (নিজে লিখুন)</option>
+          </select>
+          <input type="number" id="rCustom" min="1" max="10" placeholder="পার্ট সংখ্যা লিখুন (যেমন: 4)" style="display:none;margin-top:6px">
+        </div>
+        <div>
+          <label class="lbl">গল্পের ডিউরেশন</label>
+          <select id="rDur">
+            <option value="2">২ মিনিট</option>
+            <option value="4">৪ মিনিট</option>
+            <option value="5">৫ মিনিট</option>
+            <option value="6">৬ মিনিট</option>
+            <option value="8">৮ মিনিট</option>
+            <option value="10" selected>১০ মিনিট</option>
+            <option value="12">১২ মিনিট</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-size:12px"><input type="checkbox" id="rSearch"> 🌐 লাইভ গুগল সার্চ</label>
+      <button class="btn-p" id="rBtn" onclick="runResearch()">✨ সিনেমাটিক স্টোরি তৈরি করুন</button>
     </div>
     <div id="rCard" class="card" style="display:none">
       <b>📝 আউটপুট</b>
@@ -83,16 +111,37 @@ input[type=text],input[type=password],textarea,select{width:100%;padding:10px;bo
     </div>
   </section>
 
+  <!-- 3. AGENT TEAM -->
   <section id="t-agent" class="panel">
     <div class="card">
-      <b>🤖 এজেন্ট টিম (রেডি-টু-ইউজ স্ক্রিপ্ট)</b>
-      <textarea id="aInput" rows="4" placeholder="রিসার্চ করা টপিক বা গল্প দিন..."></textarea>
+      <b>🤖 এজেন্ট টিম (রেডি স্ক্রিপ্ট + WB/Global SEO)</b>
+      <textarea id="aInput" rows="3" placeholder="টপিক বা রিসার্চ করা গল্প দিন..."></textarea>
       <input type="text" id="aNote" placeholder="বিশেষ নির্দেশনা (ঐচ্ছিক)">
-      <select id="aStyle">
-        <option value="single">🎧 একটানা ভয়েসওভার স্টোরি + টুইস্ট (Type 1)</option>
-        <option value="parts">📖 PART 1 ও PART 2 সিরিজ (Type 2)</option>
-      </select>
-      <label style="font-size:13px"><input type="checkbox" id="aSearch" checked> 🌐 ওয়েব সার্চ (WB ও Global ট্রেন্ডিং)</label>
+      <div class="grid2">
+        <div>
+          <label class="lbl">কয়টি পার্ট চান?</label>
+          <select id="aParts" onchange="toggleCustom('aParts','aCustom')">
+            <option value="1">সম্পূর্ণ গল্প (কোনো পার্ট নেই)</option>
+            <option value="2" selected>২টি পার্ট (Part 1 & 2)</option>
+            <option value="3">৩টি পার্ট (Part 1, 2, 3)</option>
+            <option value="custom">কাস্টম (নিজে লিখুন)</option>
+          </select>
+          <input type="number" id="aCustom" min="1" max="10" placeholder="পার্ট সংখ্যা লিখুন" style="display:none;margin-top:6px">
+        </div>
+        <div>
+          <label class="lbl">গল্পের ডিউরেশন</label>
+          <select id="aDur">
+            <option value="2">২ মিনিট</option>
+            <option value="4">৪ মিনিট</option>
+            <option value="5">৫ মিনিট</option>
+            <option value="6">৬ মিনিট</option>
+            <option value="8">৮ মিনিট</option>
+            <option value="10" selected>১০ মিনিট</option>
+            <option value="12">১২ মিনিট</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-size:12px"><input type="checkbox" id="aSearch"> 🌐 ওয়েব সার্চ (WB ও Global ট্রেন্ডিং)</label>
       <button class="btn-p" id="aBtn" onclick="runAgent()">▶️ এজেন্ট টিম চালু করুন</button>
     </div>
     <div class="card">
@@ -103,98 +152,157 @@ input[type=text],input[type=password],textarea,select{width:100%;padding:10px;bo
       </div>
     </div>
     <div id="aCard" class="card" style="display:none">
-      <b>🎬 ফাইনাল স্ক্রিপ্ট ও ট্যাগ</b>
+      <b>🎬 ফাইনাল স্ক্রিপ্ট ও SEO প্যাক</b>
       <div id="aOut" class="out"></div>
       <button class="btn" onclick="copyEl('aOut',this)" style="align-self:flex-start">📋 সম্পূর্ণ কপি করুন</button>
+    </div>
+  </section>
+
+  <!-- 4. IMAGE ANALYZER & SEO -->
+  <section id="t-image" class="panel">
+    <div class="card">
+      <b>📸 ইমেজ অ্যানালাইজার ও FB/Insta SEO প্যাক</b>
+      <input type="file" id="imgFile" accept="image/*" onchange="previewImg(this)">
+      <img id="imgPrev" class="preview-img">
+      <input type="text" id="imgNote" placeholder="ছবিটা কী বিষয়ে? (যেমন: গুড মর্নিং পোস্ট, গ্রামের ছবি — ঐচ্ছিক)">
+      <button class="btn-p" id="imgBtn" onclick="runImgSEO()">✨ ছবি অ্যানালাইজ ও SEO প্যাক বানান</button>
+    </div>
+    <div id="imgCard" class="card" style="display:none">
+      <b>📊 অ্যানালাইসিস, ক্যাপশন ও SEO প্যাক</b>
+      <div id="imgOut" class="out"></div>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn" onclick="copyEl('imgOut',this)">📋 SEO প্যাক কপি</button>
+        <button class="btn" id="reImgBtn" style="display:none;background:#7c3aed;color:#fff;border:none" onclick="genRedesign()">🎨 নতুন ডিজাইন ছবি তৈরি করুন</button>
+      </div>
+      <div id="reImgBox" style="display:none;flex-direction:column;gap:8px;margin-top:6px;text-align:center">
+        <small id="reImgStat" style="color:var(--m)">নতুন ডিজাইনের ছবি তৈরি হচ্ছে...</small>
+        <img id="reImgOut" class="preview-img" style="max-height:300px">
+        <a id="reImgDl" class="btn" target="_blank" style="display:none;text-decoration:none;align-self:center">⬇️ নতুন ছবি ডাউনলোড / ওপেন করুন</a>
+      </div>
     </div>
   </section>
 </main>
 
 <div id="chatBar" class="bar">
-  <div class="row" style="justify-content:flex-start;margin-bottom:8px;font-size:12px">
+  <div class="row" style="justify-content:flex-start;margin-bottom:7px;font-size:12px">
     <label><input type="checkbox" id="cThink" checked> 🧠 থিংকিং</label>
     <label><input type="checkbox" id="cSearch"> 🌐 গুগল সার্চ</label>
+    <button class="btn" onclick="clearHist()" style="margin-left:auto;padding:3px 7px">🗑️ ক্লিয়ার</button>
   </div>
   <div class="row" style="flex-wrap:nowrap">
-    <input type="text" id="cInput" placeholder="প্রশ্ন লিখুন..." onkeydown="if(event.key==='Enter')sendChat()">
+    <input type="text" id="cInput" placeholder="যেকোনো প্রশ্ন লিখুন..." onkeydown="if(event.key==='Enter')sendChat()">
     <button class="btn-p" id="sBtn" onclick="sendChat()">পাঠান</button>
   </div>
 </div>
 
+<!-- API SETTINGS MODAL -->
 <div id="setModal" class="modal">
   <div class="mbox">
-    <b>⚙️ API ও মডেল সেটিংস</b>
-    <input type="password" id="keyIn" placeholder="Google AI Studio API Key (AIzaSy...)">
-    <div class="row" style="flex-wrap:nowrap">
-      <select id="mSel"></select>
-      <button class="btn" onclick="loadModels(true)">🔄 লোড</button>
-    </div>
-    <small id="mStat" style="color:var(--m)">মডেল বন্ধ হলে অটো-ফলব্যাক কাজ করবে।</small>
-    <div class="row" style="justify-content:flex-end">
-      <button class="btn" onclick="closeSet()">বন্ধ</button>
+    <b>⚙️ API ও ফ্রি মডেল সেটিংস</b>
+    <label class="lbl">Google AI Studio API Key</label>
+    <input type="password" id="keyIn" placeholder="AIzaSy...">
+    <label class="lbl">অ্যাক্টিভ ফ্রি মডেল (পেইড/অকেজো মডেল বাদ দেওয়া হয়েছে)</label>
+    <select id="mSel"></select>
+    <small style="color:var(--m);font-size:11px">✅ কোনো মডেলের ফ্রি লিমিট শেষ হলে অ্যাপ নিজেই পরের ফ্রি মডেলে সুইচ করবে।</small>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">
+      <button class="btn" onclick="closeMod('setModal')">বন্ধ</button>
       <button class="btn-p" onclick="saveSet()">সেভ করুন</button>
     </div>
   </div>
 </div>
 
+<!-- MEMORY / TRAINING MODAL -->
+<div id="memModal" class="modal">
+  <div class="mbox">
+    <b>🧠 AI ট্রেনিং ও পার্মানেন্ট মেমোরি</b>
+    <small style="color:var(--m);font-size:12px">আপনার পছন্দের স্টাইল, নিয়ম বা যেকোনো নির্দেশনা এখানে লিখে সেভ করুন। প্রতিবার চ্যাট, গল্প ও SEO-তে AI এটা মনে রাখবে:</small>
+    <textarea id="memIn" rows="6" placeholder="যেমন: আমার গল্পে সবসময় পশ্চিমবঙ্গের স্বাভাবিক কথ্য বাংলা থাকবে, প্রচুর সংলাপ থাকবে এবং শেষে গায়ে কাঁটা দেওয়া টুইস্ট থাকবে..."></textarea>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" onclick="closeMod('memModal')">বন্ধ</button>
+      <button class="btn-p" onclick="saveMem()">মেমোরি সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const DEF=['gemini-2.5-flash','gemini-2.5-pro','gemini-2.0-flash'];
+const FREE_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
 let apiKey=localStorage.getItem('cf_api_key')||'';
-let model=localStorage.getItem('cf_model')||DEF[0];
-let models=JSON.parse(localStorage.getItem('cf_models_list')||'null')||DEF;
+let model=localStorage.getItem('cf_model')||FREE_MODELS[0];
+if(!FREE_MODELS.includes(model)){model=FREE_MODELS[0];localStorage.setItem('cf_model',model);}
+let userMem=localStorage.getItem('cf_user_memory')||'';
 let hist=JSON.parse(localStorage.getItem('cf_chat_history')||'[]');
-let dPrompt=null;
+let imgData=null, imgMime='', lastRedesignPrompt='', dPrompt=null;
 
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dPrompt=e;document.getElementById('instBtn').style.display='inline-block'});
 document.getElementById('instBtn').onclick=async()=>{if(!dPrompt)return;dPrompt.prompt();await dPrompt.userChoice;dPrompt=null;document.getElementById('instBtn').style.display='none'};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function updBadge(){$('mBadge').textContent='⚡ '+model}
-function fillSel(){const s=$('mSel');s.innerHTML='';[...new Set([model,...models])].forEach(m=>{const o=document.createElement('option');o.value=o.textContent=m;if(m===model)o.selected=true;s.appendChild(o)})}
+function fillSel(){const s=$('mSel');s.innerHTML='';FREE_MODELS.forEach(m=>{const o=document.createElement('option');o.value=o.textContent=m;if(m===model)o.selected=true;s.appendChild(o)})}
 function goTab(t,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$('t-'+t).classList.add('active');$('chatBar').style.display=t==='chat'?'block':'none'}
 function openSet(){$('keyIn').value=apiKey;fillSel();$('setModal').classList.add('open')}
-function closeSet(){$('setModal').classList.remove('open')}
-async function saveSet(){apiKey=$('keyIn').value.trim();model=$('mSel').value;localStorage.setItem('cf_api_key',apiKey);localStorage.setItem('cf_model',model);updBadge();if(apiKey)await loadModels(false);closeSet()}
+function openMem(){$('memIn').value=userMem;$('memModal').classList.add('open')}
+function closeMod(id){$(id).classList.remove('open')}
+function saveSet(){apiKey=$('keyIn').value.trim();model=$('mSel').value;localStorage.setItem('cf_api_key',apiKey);localStorage.setItem('cf_model',model);updBadge();closeMod('setModal')}
+function saveMem(){userMem=$('memIn').value.trim();localStorage.setItem('cf_user_memory',userMem);closeMod('memModal');alert('✅ আপনার স্টাইল ও মেমোরি সেভ হয়েছে!')}
+function toggleCustom(selId,inpId){$(inpId).style.display=$(selId).value==='custom'?'block':'none'}
+function getParts(selId,inpId){const v=$(selId).value;return v==='custom'?(parseInt($(inpId).value)||2):parseInt(v)}
 
-async function loadModels(show){
-  const k=$('keyIn').value.trim()||apiKey;
-  if(!k){if(show)$('mStat').textContent='আগে API Key বসান।';return[]}
-  if(show)$('mStat').textContent='লোড হচ্ছে...';
-  try{
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k));
-    const d=await r.json();
-    if(!r.ok||!d.models)throw new Error(d.error?.message||'লোড হয়নি');
-    const list=d.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&m.name.includes('gemini')).map(m=>m.name.replace('models/','')).sort((a,b)=>(b.includes('flash')?1:0)-(a.includes('flash')?1:0)||b.localeCompare(a,undefined,{numeric:true}));
-    if(list.length){models=list;localStorage.setItem('cf_models_list',JSON.stringify(list));if(!list.includes(model)){model=list[0];localStorage.setItem('cf_model',model);updBadge()}fillSel();if(show)$('mStat').textContent='✅ '+list.length+'টি মডেল পাওয়া গেছে!'}
-    return list;
-  }catch(e){if(show)$('mStat').textContent='⚠️ '+e.message;return[]}
-}
+function withMem(sys){return userMem?`${sys}\n\n[ইউজার পার্মানেন্ট মেমোরি ও ট্রেনিং নির্দেশনা — অবশ্যই মেনে চলবে]:\n${userMem}`:sys}
 
-async function askAI(prompt,sys='',search=false,tryN=0){
+async function askAI(prompt,sys='',search=false,imgObj=null){
   if(!apiKey){openSet();throw new Error('আগে ⚙️ API সেটিংস থেকে Key সেভ করুন।')}
-  const body={contents:[{role:'user',parts:[{text:prompt}]}]};
-  if(sys)body.systemInstruction={parts:[{text:sys}]};
-  if(search)body.tools=[{google_search:{}}];
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok){
-    const err=d.error?.message||'API এরর';
-    if(tryN<2&&(r.status===404||/not found|no longer|deprecated/i.test(err))){
-      const l=await loadModels(false);
-      const nxt=l.find(m=>m!==model)||DEF.find(m=>m!==model);
-      if(nxt){model=nxt;localStorage.setItem('cf_model',model);updBadge();return askAI(prompt,sys,search,tryN+1)}
-    }
-    if(search&&tryN<2&&/tool|search/i.test(err))return askAI(prompt,sys,false,tryN+1);
-    throw new Error(err);
+  const tryList=[model,...FREE_MODELS.filter(m=>m!==model)];
+  let lastErr='API এরর';
+
+  for(let i=0;i<tryList.length;i++){
+    const cur=tryList[i];
+    const parts=[{text:prompt}];
+    if(imgObj)parts.push({inlineData:{mimeType:imgObj.mime,data:imgObj.data}});
+    const body={contents:[{role:'user',parts}]};
+    const finalSys=withMem(sys);
+    if(finalSys)body.systemInstruction={parts:[{text:finalSys}]};
+    if(search)body.tools=[{google_search:{}}];
+
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(r.ok){
+        if(cur!==model){model=cur;localStorage.setItem('cf_model',model);updBadge();}
+        return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'কোনো উত্তর আসেনি।';
+      }
+      lastErr=d.error?.message||'API এরর';
+      if(search&&/tool|search|grounding/i.test(lastErr)){
+        delete body.tools;
+        const r2=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const d2=await r2.json();
+        if(r2.ok){if(cur!==model){model=cur;localStorage.setItem('cf_model',model);updBadge();}return d2.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'কোনো উত্তর আসেনি।';}
+      }
+      if(!(r.status===429||r.status===404||r.status===503||/quota|limit|not found|overloaded/i.test(lastErr)))break;
+    }catch(e){lastErr=e.message;}
   }
-  return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'কোনো উত্তর আসেনি।';
+  throw new Error('সব ফ্রি মডেলের লিমিট এই মুহূর্তে শেষ বা নেটওয়ার্ক সমস্যা: '+lastErr);
 }
 
-function storySys(style,tags){
-  const st=style==='parts'?'গল্পটি ঠিক দুটি অংশে লিখবে: "PART 1" (ভয়ংকর ক্লিফহ্যাঙ্গারসহ) এবং "PART 2" (মূল রহস্য ও গায়ে কাঁটা দেওয়া টুইস্ট)।':'গল্পটি শুরু থেকে শেষ পর্যন্ত একটানা টানটান সাসপেন্সে লিখবে এবং শেষে চমকে দেওয়া সাইকোলজিক্যাল টুইস্ট দেবে।';
-  const tg=tags?'\n\nশেষে আলাদা করে দেবে:\n📌 ভাইরাল টাইটেল (৩টি)\n🏷️ SEO ট্যাগস (WB ও Global বাংলা)\n#️⃣ ট্রেন্ডিং হ্যাশট্যাগস (WB ও Global)':'';
-  return `তুমি একজন মাস্টার বাংলা অডিও-স্টোরিটেলার। নিয়ম:\n1. কোনো নাটকের ফরম্যাট, [দৃশ্য ১], (০:১৫), (হাঁপাচ্ছে) বা প্রোডাকশন টিপস লিখবে না।\n2. টাইটেল দিয়ে সরাসরি ভয়েসওভার-রেডি গল্প শুরু করবে।\n3. ছোট ধারালো বাক্য ও আধুনিক সাইকোলজিক্যাল প্লট ব্যবহার করবে।\n4. ${st}${tg}`;
+function storySys(partsCount,durMin,includeTags){
+  const approxWords=durMin*140;
+  const partRule=partsCount===1
+    ?'গল্পটি কোনো পার্ট ভাগ না করে শুরু থেকে শেষ পর্যন্ত একটানা সম্পূর্ণ গল্প হিসেবে লিখবে।'
+    :`গল্পটি ঠিক ${partsCount}টি আলাদা পার্টে লিখবে (যেমন: "### পার্ট ১: [রহস্যময় নাম]", "### পার্ট ২: [রহস্যময় নাম]" ইত্যাদি)। প্রতিটি পার্ট শেষ হবে হাড়হিম করা ক্লিফহ্যাঙ্গারে, আর পরের পার্ট শুরু হবে ২–৩ লাইনের ছোট্ট রিক্যাপ দিয়ে।`;
+  const tagRule=includeTags?'\n\nগল্পের একদম শেষে আলাদা করে দেবে:\n📌 ৩টি ভাইরাল ও ক্লিকবেট বাংলা টাইটেল\n🏷️ WB ও Global সার্চেবল SEO ট্যাগস (কমা দিয়ে)\n#️⃣ WB ও Global ট্রেন্ডিং হ্যাশট্যাগস':'';
+
+  return `তুমি একজন মাস্টার বাংলা সিনেমাটিক স্টোরিটেলার।
+দৈর্ঘ্য: আনুমানিক ${durMin} মিনিটের অডিও স্টোরি (প্রায় ${approxWords} শব্দের কাছাকাছি বিস্তারিত লিখবে)।
+পার্ট নিয়ম: ${partRule}
+
+সবচেয়ে গুরুত্বপূর্ণ নিয়ম (হরর গল্প হলে ১০০% বাধ্যতামূলক; অন্য ধরনের গল্প হলে বিশ্লেষণ করে দেখবে এই স্টাইল মানাবে কি না, মানালে তবেই ব্যবহার করবে):
+1. কোনো ন্যারেটর-ধর্মী একঘেয়ে বর্ণনা নয়: গল্পটা যেন দর্শকের চোখের সামনে ঘটছে। প্রতিটা লাইনে চরিত্র নিজে কিছু না কিছু করবে (যেমন—কাঁপা হাতে ফোন ধরা, দরজায় কান পাতা, পর্দা সরিয়ে তাকানো)।
+2. প্রচুর স্বাভাবিক কথ্য বাংলা সংলাপ: প্রতি ২–৩ লাইন পর পর মানুষের স্বাভাবিক কথা ("হ্যালো?", "মা, তুমি এখানে কীভাবে?", "কে ওখানে?") থাকবে।
+3. বাস্তব জীবন ও আবেগ: গল্পের কেন্দ্রে থাকবে সাধারণ মানুষের পরিবার (মা-বাবা, ভাই-বোন, প্রতিবেশী), সম্পর্ক, অপরাধবোধ, কান্না আর ভয়ের বাস্তবসম্মত মিশ্রণ। কোনো সস্তা ডাকবাংলো, ভূত-শিকারি বা যান্ত্রিক AI ক্লিশে লিখবে না।
+4. ১–২ লাইনের ছোট প্যারাগ্রাফ ও হুক: বড় অনুচ্ছেদ লিখবে না। প্রতি ৪–৫ লাইন পর পর একটা নতুন শব্দ, রহস্য বা চমক দেবে যাতে শ্রোতা শেষ পর্যন্ত আটকে থাকে।
+5. ফরম্যাট: শুরুতে "### গল্পের নাম: ..." এবং নিচে ধরন ও সময় লিখে সরাসরি গল্পে ঢুকবে। কোনো [দৃশ্য ১], (০:১৫), (হাঁপাচ্ছে) বা প্রোডাকশন নোট লিখবে না।${tagRule}`;
 }
 
 async function copyEl(id,btn){
@@ -202,16 +310,17 @@ async function copyEl(id,btn){
   catch{alert('কপি হয়নি, ম্যানুয়ালি কপি করুন।')}
 }
 
+// CHAT
 function renderChat(){
   const b=$('chatBox');
-  if(!hist.length){b.innerHTML='<div style="text-align:center;color:var(--m);margin:auto"><h3>স্বাগতম! 👋</h3><p>যেকোনো প্রশ্ন করুন।</p></div>';return}
+  if(!hist.length){b.innerHTML='<div style="text-align:center;color:var(--m);margin:auto"><h3>স্বাগতম! 👋</h3><p>যেকোনো প্রশ্ন করুন বা উপরে 🧠 মেমোরি সেট করুন।</p></div>';return}
   b.innerHTML='';
   hist.forEach((m,i)=>{
     const d=document.createElement('div');
     d.className='msg '+m.r+(m.e?' err':'');
     const t=document.createElement('div');t.id='cm-'+i;t.textContent=m.t;d.appendChild(t);
     if(m.r==='ai'&&!m.e){
-      const f=document.createElement('div');f.className='row';f.style.marginTop='8px';
+      const f=document.createElement('div');f.className='row';f.style.marginTop='7px';
       f.innerHTML=`<small style="color:var(--m)">⚡ ${m.m||model}</small>`;
       const cb=document.createElement('button');cb.className='btn';cb.textContent='📋 কপি';cb.onclick=()=>copyEl('cm-'+i,cb);
       f.appendChild(cb);d.appendChild(f);
@@ -220,13 +329,13 @@ function renderChat(){
   });
   b.parentElement.scrollTop=b.parentElement.scrollHeight;
 }
-
 async function sendChat(){
   const txt=$('cInput').value.trim();if(!txt)return;
   $('cInput').value='';hist.push({r:'user',t:txt});renderChat();
   $('sBtn').disabled=true;$('sBtn').textContent='...';
   try{
-    const sys=$('cThink').checked?'তুমি একজন দক্ষ বাংলা AI সহকারী। গভীর বিশ্লেষণ করে বিস্তারিত উত্তর দাও।':'তুমি একজন দক্ষ বাংলা AI সহকারী।';
+    const sys=$('cThink').checked?'তুমি একজন দক্ষ বাংলা AI সহকারী। গভীর বিশ্লেষণ করে স্পষ্ট ও বিস্তারিত উত্তর দ
+    const sys=$('cThink').checked?'তুমি একজন দক্ষ বাংলা AI সহকারী। গভীর বিশ্লেষণ করে স্পষ্ট ও বিস্তারিত উত্তর দাও।':'তুমি একজন দক্ষ বাংলা AI সহকারী।';
     const rep=await askAI(txt,sys,$('cSearch').checked);
     hist.push({r:'ai',t:rep,m:model});
   }catch(e){hist.push({r:'ai',t:'⚠️ '+e.message,e:1})}
@@ -234,34 +343,86 @@ async function sendChat(){
   $('sBtn').disabled=false;$('sBtn').textContent='পাঠান';
 }
 function newChat(){hist=[];localStorage.removeItem('cf_chat_history');renderChat()}
-function clearHist(){if(confirm('হিস্ট্রি মুছবেন?'))newChat()}
+function clearHist(){if(confirm('চ্যাট হিস্ট্রি মুছবেন?'))newChat()}
 
+// RESEARCH
 async function runResearch(){
   const t=$('rTopic').value.trim();if(!t)return alert('টপিক লিখুন!');
-  $('rBtn').disabled=true;$('rBtn').textContent='⏳ তৈরি হচ্ছে...';
-  $('rCard').style.display='flex';$('rOut').textContent='গল্প তৈরি হচ্ছে...';
-  try{$('rOut').textContent=await askAI('এই টপিকে অসাধারণ বাংলা গল্প লেখো: '+t,storySys($('rStyle').value,false),$('rSearch').checked)}
+  const p=getParts('rParts','rCustom'), d=parseInt($('rDur').value);
+  $('rBtn').disabled=true;$('rBtn').textContent='⏳ গল্প তৈরি হচ্ছে...';
+  $('rCard').style.display='flex';$('rOut').textContent='সিনেমাটিক স্টোরি তৈরি হচ্ছে, একটু অপেক্ষা করুন...';
+  try{$('rOut').textContent=await askAI('এই টপিকের ওপর অসাধারণ, আবেগী ও রোমহর্ষক বাংলা গল্প লেখো: '+t,storySys(p,d,false),$('rSearch').checked)}
   catch(e){$('rOut').textContent='⚠️ '+e.message}
-  $('rBtn').disabled=false;$('rBtn').textContent='✨ রিসার্চ ও স্টোরি তৈরি করুন';
+  $('rBtn').disabled=false;$('rBtn').textContent='✨ সিনেমাটিক স্টোরি তৈরি করুন';
 }
-function toAgent(){$('aInput').value=$('rOut').innerText;$('aStyle').value=$('rStyle').value;goTab('agent',document.querySelectorAll('.tab')[2])}
-
+function toAgent(){
+  $('aInput').value=$('rOut').innerText;
+  $('aParts').value=$('rParts').value;
+  $('aCustom').value=$('rCustom').value;
+  toggleCustom('aParts','aCustom');
+  $('aDur').value=$('rDur').value;
+  goTab('agent',document.querySelectorAll('.tab')[2]);
+}
+// AGENT TEAM
 async function runAgent(){
   const inp=$('aInput').value.trim();if(!inp)return alert('টপিক বা গল্প দিন!');
-  const note=$('aNote').value.trim();
-  $('aBtn').disabled=true;$('aBtn').textContent='⏳ কাজ চলছে...';
-  $('aCard').style.display='flex';$('aOut').textContent='টিম কাজ শুরু করেছে...';
+  const note=$('aNote').value.trim(), p=getParts('aParts','aCustom'), d=parseInt($('aDur').value);
+  $('aBtn').disabled=true;$('aBtn').textContent='⏳ টিম কাজ করছে...';
+  $('aCard').style.display='flex';$('aOut').textContent='রিসার্চার কাজ শুরু করেছে...';
   try{
     $('st1').textContent='🔍 রিসার্চার • 🟡 কাজ চলছে...';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
-    const n=await askAI(`WB ও Global বাংলা অডিয়েন্সের জন্য হুক, টুইস্ট ও SEO ট্যাগ নোট বানাও:\n${inp}\nনির্দেশনা:${note||'নেই'}`,'তুমি ইউটিউব রিসার্চার।',$('aSearch').checked);
-    $('st1').textContent='🔍 রিসার্চার • 🟢 সম্পন্ন';$('st2').textContent='✍️ এডিটর • 🟡 লিখছে...';
-    const f=await askAI(`মূল বিষয়:\n${inp}\n\nনোট:\n${n}\n\nনির্দেশনা:${note||'নেই'}\nরেডি-টু-ইউজ ভয়েসওভার স্টোরি ও ট্যাগ লেখো।`,storySys($('aStyle').value,true),false);
+    const n=await askAI(`টপিক: ${inp}\nনির্দেশনা: ${note||'নেই'}\nWB ও Global বাংলা দর্শকের জন্য শক্তিশালী চরিত্র, পারিবারিক আবেগ, প্রতি পার্টের টুইস্ট এবং ভাইরাল SEO ট্যাগ আইডিয়া সংক্ষেপে তৈরি করো।`,'তুমি ইউটিউব বাংলা স্টোরি স্ট্র্যাটেজিস্ট।',$('aSearch').checked);
+    $('st1').textContent='🔍 রিসার্চার • 🟢 সম্পন্ন';
+    $('st2').textContent='✍️ এডিটর • 🟡 স্ক্রিপ্ট লিখছে...';
+    await sleep(2000);
+    const f=await askAI(`মূল বিষয়:\n${inp}\n\nরিসার্চ প্লট:\n${n}\n\nনির্দেশনা: ${note||'নেই'}\nএখন সম্পূর্ণ রেডি-টু-ইউজ ভয়েসওভার স্টোরি এবং শেষে ভাইরাল টাইটেল, WB ও Global SEO ট্যাগ ও হ্যাশট্যাগ লেখো।`,storySys(p,d,true),false);
     $('st2').textContent='✍️ এডিটর • 🟢 সম্পন্ন';$('aOut').textContent=f;
   }catch(e){$('st1').textContent='🔍 রিসার্চার • 🔴 ব্যর্থ';$('aOut').textContent='⚠️ '+e.message}
   $('aBtn').disabled=false;$('aBtn').textContent='▶️ এজেন্ট টিম চালু করুন';
 }
+
+// IMAGE ANALYZER & SEO
+function previewImg(inp){
+  const f=inp.files[0];if(!f)return;
+  imgMime=f.type||'image/jpeg';
+  const r=new FileReader();
+  r.onload=e=>{
+    $('imgPrev').src=e.target.result;$('imgPrev').style.display='block';
+    imgData=e.target.result.split(',')[1];
+  };
+  r.readAsDataURL(f);
+}
+async function runImgSEO(){
+  if(!imgData)return alert('আগে একটি ছবি সিলেক্ট করুন!');
+  const note=$('imgNote').value.trim();
+  $('imgBtn').disabled=true;$('imgBtn').textContent='⏳ ছবি অ্যানালাইজ হচ্ছে...';
+  $('imgCard').style.display='flex';$('imgOut').textContent='ছবিটি দেখা হচ্ছে এবং SEO প্যাক তৈরি হচ্ছে...';
+  $('reImgBtn').style.display='none';$('reImgBox').style.display='none';lastRedesignPrompt='';
+  const sys=`তুমি একজন Facebook ও Instagram ভাইরাল গ্রোথ ও SEO এক্সপার্ট। ছবিটি ভালো করে দেখে ঠিক এই ফরম্যাটে বাংলায় উত্তর দেবে:
+1. 🔍 ভিউ ও রিচ না আসার কারণ এবং সমাধান: (ছবির লাইটিং, ফ্রেমিং, ফোকাস বা ডিজাইনে কী খামতি আছে এবং কীভাবে ঠিক করলে ভিউ বাড়বে)
+2. ✍️ ভাইরাল বাংলা ক্যাপশন: (ছবির সাথে মানানসই ২ থেকে ১০ লাইনের মধ্যে আকর্ষণীয় ও ইমোশনাল/ক্লিকবেট ক্যাপশন)
+3. 🏷️ SEO ট্যাগস (WB ও Global ট্রেন্ডিং ও সার্চেবল): (কমা দিয়ে)
+4. #️⃣ ট্রেন্ডিং হ্যাশট্যাগস (WB ও Global):
+5. একদম শেষে নতুন লাইনে লিখবে: REDESIGN_PROMPT: [ইংরেজিতে একটি হাই-কোয়ালিটি, ভাইরাল ও প্রফেশনাল ছবি তৈরির প্রম্পট, যাতে এই ছবিটিকে আরও সুন্দর করে রিডিজাইন করা যায়]`;
+  try{
+    const res=await askAI(`এই ছবিটি অ্যানালাইজ করে সম্পূর্ণ Facebook/Instagram SEO প্যাক দাও। ইউজারের নোট: ${note||'নেই'}`,sys,false,{mime:imgMime,data:imgData});
+    const m=res.match(/REDESIGN_PROMPT:\s*(.+)/i);
+    if(m){lastRedesignPrompt=m[1].trim();$('reImgBtn').style.display='inline-block';}
+    $('imgOut').textContent=res.replace(/REDESIGN_PROMPT:\s*.+/i,'').trim();
+  }catch(e){$('imgOut').textContent='⚠️ '+e.message}
+  $('imgBtn').disabled=false;$('imgBtn').textContent='✨ ছবি অ্যানালাইজ ও SEO প্যাক বানান';
+}
+function genRedesign(){
+  if(!lastRedesignPrompt)return;
+  $('reImgBox').style.display='flex';$('reImgStat').textContent='🎨 নতুন ডিজাইনের ছবি তৈরি হচ্ছে (৫-১০ সেকেন্ড অপেক্ষা করুন)...';
+  $('reImgOut').style.display='none';$('reImgDl').style.display='none';
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(lastRedesignPrompt+', ultra detailed, cinematic lighting, viral social media post')+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*99999);
+  $('reImgOut').onload=()=>{$('reImgStat').textContent='✅ নতুন ডিজাইন তৈরি হয়ে গেছে!';$('reImgOut').style.display='block';$('reImgDl').href=url;$('reImgDl').style.display='inline-block'};
+  $('reImgOut').onerror=()=>{$('reImgStat').textContent='⚠️ ছবি লোড হতে দেরি হচ্ছে, নিচের বাটনে চাপ দিয়ে দেখুন।';$('reImgDl').href=url;$('reImgDl').style.display='inline-block'};
+  $('reImgOut').src=url;
+}
+
 updBadge();renderChat();
 </script>
 </body>
-  </html>
-  
+</html>
