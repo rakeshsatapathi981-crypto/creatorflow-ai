@@ -198,9 +198,8 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
     <button class="btn-p" onclick="saveMem()">সেভ</button>
   </div>
 </div></div>
-
 <script>
-const FM=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash'];
+const FM=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen'];
 let key=localStorage.getItem('cf_api_key')||'';
 let mod=localStorage.getItem('cf_model')||FM[0];
 if(!FM.includes(mod)){mod=FM[0];localStorage.setItem('cf_model',mod);}
@@ -224,7 +223,47 @@ function saveMem(){mem=$('memIn').value.trim();localStorage.setItem('cf_user_mem
 function togC(s,i){$(i).style.display=$(s).value==='custom'?'block':'none'}
 function getP(s,i){return $(s).value==='custom'?(parseInt($(i).value)||2):parseInt($(s).value)}
 
-async function ask(p,sys='',srch=false,img=null){
+async function fetchRSS(u){
+  try{
+    const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));
+    const d=await r.json();
+    if(d.status==='ok'&&d.items?.length)return d.items.slice(0,12).map(x=>x.title).join(' | ');
+  }catch{}
+  for(const px of ['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest=']){
+    try{
+      const r=await fetch(px+encodeURIComponent(u));
+      const tx=await r.text();
+      const xml=new DOMParser().parseFromString(tx,'text/xml');
+      const arr=[...xml.querySelectorAll('item')].slice(0,12).map(i=>i.querySelector('title')?.textContent?.trim()).filter(Boolean);
+      if(arr.length)return arr.join(' | ');
+    }catch{}
+  }
+  return '';
+}
+async function fetchGDELT(q){
+  try{
+    const r=await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&format=json&timespan=10d&maxrecords=12`);
+    const d=await r.json();
+    if(d.articles?.length)return d.articles.map(a=>a.title).filter(Boolean).join(' | ');
+  }catch{}
+  return '';
+}
+async function getLiveTrends(){
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const [wbN,inT,inN,usT,glG]=await Promise.all([
+    fetchRSS('https://news.google.com/rss/search?q=West+Bengal+OR+Kolkata+when:7d&hl=en-IN&gl=IN&ceid=IN:en'),
+    fetchRSS('https://trends.google.com/trending/rss?geo=IN'),
+    fetchRSS('https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en'),
+    fetchRSS('https://trends.google.com/trending/rss?geo=US'),
+    fetchGDELT('(world OR global OR viral) sourcelang:english')
+  ]);
+  const wb=wbN||await fetchGDELT('("West Bengal" OR Kolkata)');
+  const ind=[inT,inN].filter(Boolean).join(' | ')||await fetchGDELT('(India OR cricket OR Bollywood)');
+  const glb=[usT,glG].filter(Boolean).join(' | ');
+  return {today,wb:wb||'লাইভ WB ডেটা পাওয়া যায়নি',ind:ind||'লাইভ India ডেটা পাওয়া যায়নি',glb:glb||'লাইভ Global ডেটা পাওয়া যায়নি'};
+}
+
+async function ask(p,sys='',img=null){
   if(!key){openSet();throw new Error('আগে ⚙️ API থেকে Key সেভ করুন।')}
   const list=[mod,...FM.filter(m=>m!==mod)];
   let err='API এরর';
@@ -234,30 +273,23 @@ async function ask(p,sys='',srch=false,img=null){
     const body={contents:[{role:'user',parts}]};
     const fs=mem?sys+'\n\n[ইউজার মেমোরি]:\n'+mem:sys;
     if(fs)body.systemInstruction={parts:[{text:fs}]};
-    if(srch)body.tools=[{google_search:{}}];
     try{
       const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();
       if(r.ok){if(cur!==mod){mod=cur;localStorage.setItem('cf_model',mod);updB();}return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।'}
       err=d.error?.message||'API এরর';
-        if(srch){
-        delete body.tools;
-        const r2=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-        const d2=await r2.json();
-        if(r2.ok){if(cur!==mod){mod=cur;localStorage.setItem('cf_model',mod);updB();}return d2.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।'}
-      }
-      if(!(r.status===429||r.status===404||r.status===503||/quota|limit|not found/i.test(err)))break;
+      if(!(r.status===429||r.status===404||r.status===503||/quota|limit|not found|no longer/i.test(err)))break;
     }catch(e){err=e.message}
   }
-  throw new Error('সব ফ্রি মডেলের লিমিট শেষ: '+err);
+  throw new Error('সব ফ্রি মডেলের লিমিট শেষ বা নেটওয়ার্ক সমস্যা: '+err);
 }
 
-function sSys(p,d,tg){
+function sSys(p,d,tg,live=null){
   const pr=p===1?'কোনো পার্ট ছাড়াই একটানা সম্পূর্ণ গল্প লিখবে।':`ঠিক ${p}টি পার্টে লিখবে ("### পার্ট ১: ...", "### পার্ট ২: ...")। প্রতি পার্ট ক্লিফহ্যাঙ্গারে শেষ হবে ও পরের পার্ট ২ লাইনের রিক্যাপ দিয়ে শুরু হবে।`;
-  const tr=tg?'\nশেষে অবশ্যই ৩টি আলাদা ভাগে দেবে (একই ট্যাগ বারবার রিপিট করবে না):\n📌 ৩টি ভাইরাল বাংলা টাইটেল\n🎯 ভিডিওর বিষয় অনুযায়ী ট্যাগ (মাত্র ৫-৭টি)\n🔥 West Bengal Trending & High-Search ট্যাগ ও হ্যাশট্যাগ (পশ্চিমবঙ্গে মানুষ এখন সবচেয়ে বেশি যেগুলো সার্চ করছে — বাংলা ও ইংলিশ মিক্স, ১০-১২টি)\n🌍 Global Trending & High-Search ট্যাগ ও হ্যাশট্যাগ (গোটা বিশ্বে বাংলা/হরর দর্শক সবচেয়ে বেশি যেগুলো সার্চ করছে — ১০-১২টি)':'';
+  const tr=tg&&live?`\n\nগল্পের একদম শেষে অবশ্যই ৪টি সম্পূর্ণ আলাদা ভাগে SEO দেবে (টপিকের/হররের ট্যাগ শুধু ১ নম্বর ভাগেই থাকবে; ২, ৩ ও ৪ নম্বর ভাগে ভুলেও গল্পের বা হররের ট্যাগ ঢোকাবে না):\n📌 ৩টি ভাইরাল বাংলা টাইটেল\n🎯 ১. টপিকের বিষয় অনুযায়ী ট্যাগ (শুধু একবার, ৫-৮টি)\n🔥 ২. West Bengal লাইভ ট্রেন্ডিং (আজ ${live.today}, গত ৭-১০ দিনের দেওয়া আসল WB ডেটা থেকে ৮-১০টি ট্রেন্ডিং ট্যাগ ও হ্যাশট্যাগ — গল্পের ট্যাগ নয়)\n🇮🇳 ৩. India লাইভ ট্রেন্ডিং (গত ৭-১০ দিনের দেওয়া আসল India ডেটা থেকে ৮-১০টি ট্রেন্ডিং ট্যাগ ও হ্যাশট্যাগ — গল্পের ট্যাগ নয়)\n🌍 ৪. Global লাইভ ট্রেন্ডিং (গত ৭-১০ দিনের দেওয়া আসল Global ডেটা থেকে ৮-১০টি ট্রেন্ডিং ট্যাগ ও হ্যাশট্যাগ — গল্পের ট্যাগ নয়)`:'';
   return `তুমি মাস্টার বাংলা সিনেমাটিক স্টোরিটেলার। দৈর্ঘ্য: ${d} মিনিট (প্রায় ${d*140} শব্দ)। ${pr}
 নিয়ম (হরর গল্পে ১০০% বাধ্যতামূলক; অন্য গল্পে মানালে ব্যবহার করবে):
-1. ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে (ফোন ধরা, দরজায় কান পাতা)।
+1. ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে।
 2. প্রতি ২-৩ লাইন পর পর স্বাভাবিক কথ্য বাংলা সংলাপ ("হ্যালো?", "মা, তুমি এখানে?")।
 3. সাধারণ পরিবার, আবেগ, কান্না ও বাস্তবসম্মত ভয়। কোনো ডাকবাংলো বা AI ক্লিশে নয়।
 4. ১-২ লাইনের ছোট প্যারাগ্রাফ ও প্রতি ৪-৫ লাইনে নতুন রহস্য। কোনো [দৃশ্য ১] বা (০:১৫) নয়।${tr}`;
@@ -280,31 +312,42 @@ function rChat(){
 async function sendChat(){
   const x=$('cInput').value.trim();if(!x)return;
   $('cInput').value='';hist.push({r:'user',t:x});rChat();$('sBtn').disabled=true;
-  try{const rep=await ask(x,$('cThink').checked?'দক্ষ বাংলা AI সহকারী, গভীর বিশ্লেষণ করে উত্তর দাও।':'দক্ষ বাংলা AI সহকারী।',$('cSearch').checked);hist.push({r:'ai',t:rep,m:mod})}
-  catch(e){hist.push({r:'ai',t:'⚠️ '+e.message,e:1})}
+  try{
+    let q=x;
+    if($('cSearch').checked){const lv=await getLiveTrends();q=`আজকের তারিখ: ${lv.today}\nলাইভ ট্রেন্ডিং ডেটা:\nWB: ${lv.wb}\nIndia: ${lv.ind}\nGlobal: ${lv.glb}\n\nপ্রশ্ন: ${x}`;}
+    const rep=await ask(q,$('cThink').checked?'দক্ষ বাংলা AI সহকারী, গভীর বিশ্লেষণ করে উত্তর দাও।':'দক্ষ বাংলা AI সহকারী।');
+    hist.push({r:'ai',t:rep,m:mod});
+  }catch(e){hist.push({r:'ai',t:'⚠️ '+e.message,e:1})}
   localStorage.setItem('cf_chat_history',JSON.stringify(hist));rChat();$('sBtn').disabled=false;
 }
 function newChat(){hist=[];localStorage.removeItem('cf_chat_history');rChat()}
 function clearHist(){if(confirm('মুছবেন?'))newChat()}
 
+// রিসার্চ মোড: গল্প + গত ৭-১০ দিনের লাইভ ট্রেন্ডিং (WB, India, Global আলাদা + টপিক ট্যাগ ১ বার)
 async function runRes(){
   const t=$('rTopic').value.trim();if(!t)return alert('টপিক লিখুন!');
-  $('rBtn').disabled=true;$('rCard').style.display='flex';$('rOut').textContent='গল্প তৈরি হচ্ছে...';
-  try{$('rOut').textContent=await ask('গল্প লেখো: '+t,sSys(getP('rParts','rCustom'),+$('rDur').value,false),$('rSearch').checked)}
-  catch(e){$('rOut').textContent='⚠️ '+e.message}
+  $('rBtn').disabled=true;$('rCard').style.display='flex';$('rOut').textContent='গত ৭-১০ দিনের লাইভ ট্রেন্ড ও গল্প তৈরি হচ্ছে...';
+  try{
+    const lv=await getLiveTrends();
+    const p=`টপিক: ${t}\n\n[আজকের (${lv.today}) গত ৭-১০ দিনের আসল লাইভ ট্রেন্ডিং ডেটা — ২, ৩ ও ৪ নম্বর ভাগে এখান থেকেই হ্যাশট্যাগ ও ট্যাগ বানাবে, টপিকের ট্যাগ ঢোকাবে না]:\n- West Bengal: ${lv.wb}\n- India: ${lv.ind}\n- Global: ${lv.glb}\n\nগল্পটি লিখে শেষে ৪টি আলাদা ভাগে SEO দাও।`;
+    $('rOut').textContent=await ask(p,sSys(getP('rParts','rCustom'),+$('rDur').value,true,lv));
+  }catch(e){$('rOut').textContent='⚠️ '+e.message}
   $('rBtn').disabled=false;
 }
 function toAgent(){$('aInput').value=$('rOut').innerText;$('aParts').value=$('rParts').value;$('aCustom').value=$('rCustom').value;togC('aParts','aCustom');$('aDur').value=$('rDur').value;goTab('agent',document.querySelectorAll('.tab')[2])}
 
 async function runAg(){
   const inp=$('aInput').value.trim();if(!inp)return alert('টপিক দিন!');
-  $('aBtn').disabled=true;$('aCard').style.display='flex';$('aOut').textContent='টিম কাজ করছে...';
+  $('aBtn').disabled=true;$('aCard').style.display='flex';$('aOut').textContent='লাইভ ট্রেন্ড ও টিম চালু হচ্ছে...';
   try{
-    $('st1').textContent='🔍 রিসার্চার • 🟡 চলছে';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
-    const n=await ask(`টপিক:${inp}\nনির্দেশনা:${$('aNote').value||'নেই'}\nWB ও Global দর্শকের জন্য চরিত্র, আবেগ ও টুইস্ট প্লট বানাও।`,'ইউটিউব স্ট্র্যাটেজিস্ট',$('aSearch').checked);
-    $('st1').textContent='🔍 রিসার্চার • 🟢 সম্পন্ন';$('st2').textContent='✍️ এডিটর • 🟡 লিখছে';
+    $('st1').textContent='🌐 লাইভ ট্রেন্ড আনছে (WB/IN/Global)...';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
+    const live=await getLiveTrends();
+    $('st1').textContent='🔍 রিসার্চার • 🟡 প্লট বানাচ্ছে';
+    const n=await ask(`টপিক:${inp}\nনির্দেশনা:${$('aNote').value||'নেই'}\nশক্তিশালী চরিত্র, আবেগ ও টুইস্ট প্লট বানাও।`,'ইউটিউব স্ট্র্যাটেজিস্ট');
+    $('st1').textContent='🔍 রিসার্চার • 🟢 সম্পন্ন';$('st2').textContent='✍️ এডিটর • 🟡 স্ক্রিপ্ট ও লাইভ SEO লিখছে';
     await slp(2000);
-    $('aOut').textContent=await ask(`মূল বিষয়:${inp}\nপ্লট:${n}\nনির্দেশনা:${$('aNote').value||'নেই'}\nসম্পূর্ণ ভয়েসওভার স্টোরি ও SEO দাও।`,sSys(getP('aParts','aCustom'),+$('aDur').value,true),false);
+    const fp=`মূল বিষয়:${inp}\nপ্লট:${n}\nনির্দেশনা:${$('aNote').value||'নেই'}\n\n[আজকের (${live.today}) গত ৭-১০ দিনের আসল লাইভ ট্রেন্ডিং ডেটা — ২, ৩ ও ৪ নম্বর ভাগে এখান থেকেই হ্যাশট্যাগ বানাবে, গল্পের টপিক ঢোকাবে না]:\n- West Bengal: ${live.wb}\n- India: ${live.ind}\n- Global: ${live.glb}\n\nএখন সম্পূর্ণ স্টোরি ও ৪ ভাগে আলাদা SEO দাও।`;
+    $('aOut').textContent=await ask(fp,sSys(getP('aParts','aCustom'),+$('aDur').value,true,live));
     $('st2').textContent='✍️ এডিটর • 🟢 সম্পন্ন';
   }catch(e){$('st1').textContent='🔍 রিসার্চার • 🔴 ব্যর্থ';$('aOut').textContent='⚠️ '+e.message}
   $('aBtn').disabled=false;
@@ -313,10 +356,11 @@ async function runAg(){
 function prevImg(el){const f=el.files[0];if(!f)return;iMime=f.type||'image/jpeg';const r=new FileReader();r.onload=e=>{$('imgPrev').src=e.target.result;$('imgPrev').style.display='block';iData=e.target.result.split(',')[1]};r.readAsDataURL(f)}
 async function runImg(){
   if(!iData)return alert('ছবি সিলেক্ট করুন!');
-  $('imgBtn').disabled=true;$('imgCard').style.display='flex';$('imgOut').textContent='ছবি অ্যানালাইজ হচ্ছে...';$('reBtn').style.display='none';$('reBox').style.display='none';rePrompt='';
-  const sys='তুমি FB/Insta SEO এক্সপার্ট। বাংলায় দাও:\n1. 🔍 ভিউ না আসার কারণ ও সমাধান\n2. ✍️ ২-১০ লাইনের ভাইরাল বাংলা ক্যাপশন\n3. 🏷️ WB ও Global SEO ট্যাগস\n4. #️⃣ ট্রেন্ডিং হ্যাশট্যাগস\n5. শেষে লিখবে: REDESIGN_PROMPT: [ইংরেজিতে ছবি রিডিজাইন প্রম্পট]';
+  $('imgBtn').disabled=true;$('imgCard').style.display='flex';$('imgOut').textContent='গত ৭-১০ দিনের লাইভ ট্রেন্ডসহ ছবি অ্যানালাইজ হচ্ছে...';$('reBtn').style.display='none';$('reBox').style.display='none';rePrompt='';
   try{
-    const res=await ask('ছবি অ্যানালাইজ ও SEO প্যাক দাও। নোট: '+($('imgNote').value||'নেই'),sys,false,{m:iMime,d:iData});
+    const lv=await getLiveTrends();
+    const sys=`তুমি FB/Insta SEO ও কনটেন্ট এক্সপার্ট। আজ ${lv.today}। ছবিটি ভালো করে দেখে ঠিক এই ফরম্যাটে বাংলায় দাও (ছবির বিষয় অনুযায়ী ট্যাগ শুধু ১ নম্বর ভাগে থাকবে; ২, ৩ ও ৪ নম্বর ভাগে শুধুই দেওয়া গত ৭-১০ দিনের আসল লাইভ ট্রেন্ডিং থেকে ট্যাগ/হ্যাশট্যাগ বানাবে, ছবির টপিক ঢোকাবে না):\n1. 🔍 ভিউ না আসার কারণ ও সমাধান\n2. ✍️ ২-১০ লাইনের ভাইরাল বাংলা ক্যাপশন\n3. 🎯 ১. ছবির বিষয় অনুযায়ী ট্যাগ (শুধু একবার, ৫-৮টি)\n4. 🔥 ২. West Bengal লাইভ ট্রেন্ডিং (দেওয়া WB ডেটা থেকে ৮-১০টি ট্যাগ ও হ্যাশট্যাগ)\n5. 🇮🇳 ৩. India লাইভ ট্রেন্ডিং (দেওয়া India ডেটা থেকে ৮-১০টি ট্যাগ ও হ্যাশট্যাগ)\n6. 🌍 ৪. Global লাইভ ট্রেন্ডিং (দেওয়া Global ডেটা থেকে ৮-১০টি ট্যাগ ও হ্যাশট্যাগ)\n7. একদম শেষে লিখবে: REDESIGN_PROMPT: [ইংরেজিতে ছবি রিডিজাইন প্রম্পট]`;
+    const res=await ask(`ছবি অ্যানালাইজ করো। নোট: ${$('imgNote').value||'নেই'}\n[গত ৭-১০ দিনের লাইভ ট্রেন্ডিং ডেটা]:\n- West Bengal: ${lv.wb}\n- India: ${lv.ind}\n- Global: ${lv.glb}`,sys,{m:iMime,d:iData});
     const m=res.match(/REDESIGN_PROMPT:\s*(.+)/i);
     if(m){rePrompt=m[1].trim();$('reBtn').style.display='inline-block'}
     $('imgOut').textContent=res.replace(/REDESIGN_PROMPT:\s*.+/i,'').trim();
