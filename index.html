@@ -200,7 +200,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 </div></div>
 
 <script>
-const FM=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash','gemini-2.5-flash-lite'];
+const FM=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash'];
 let key=localStorage.getItem('cf_api_key')||'';
 let mod=localStorage.getItem('cf_model')||FM[0];
 if(!FM.includes(mod)){mod=FM[0];localStorage.setItem('cf_model',mod);}
@@ -240,7 +240,7 @@ async function ask(p,sys='',srch=false,img=null){
       const d=await r.json();
       if(r.ok){if(cur!==mod){mod=cur;localStorage.setItem('cf_model',mod);updB();}return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।'}
       err=d.error?.message||'API এরর';
-      if(srch&&/tool|search/i.test(err)){
+        if(srch){
         delete body.tools;
         const r2=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         const d2=await r2.json();
@@ -254,7 +254,7 @@ async function ask(p,sys='',srch=false,img=null){
 
 function sSys(p,d,tg){
   const pr=p===1?'কোনো পার্ট ছাড়াই একটানা সম্পূর্ণ গল্প লিখবে।':`ঠিক ${p}টি পার্টে লিখবে ("### পার্ট ১: ...", "### পার্ট ২: ...")। প্রতি পার্ট ক্লিফহ্যাঙ্গারে শেষ হবে ও পরের পার্ট ২ লাইনের রিক্যাপ দিয়ে শুরু হবে।`;
-  const tr=tg?'\nশেষে দেবে:\n📌 ৩টি ভাইরাল বাংলা টাইটেল\n🏷️ WB ও Global SEO ট্যাগস\n#️⃣ ট্রেন্ডিং হ্যাশট্যাগস':'';
+  const tr=tg?'\nশেষে অবশ্যই ৩টি আলাদা ভাগে দেবে (একই ট্যাগ বারবার রিপিট করবে না):\n📌 ৩টি ভাইরাল বাংলা টাইটেল\n🎯 ভিডিওর বিষয় অনুযায়ী ট্যাগ (মাত্র ৫-৭টি)\n🔥 West Bengal Trending & High-Search ট্যাগ ও হ্যাশট্যাগ (পশ্চিমবঙ্গে মানুষ এখন সবচেয়ে বেশি যেগুলো সার্চ করছে — বাংলা ও ইংলিশ মিক্স, ১০-১২টি)\n🌍 Global Trending & High-Search ট্যাগ ও হ্যাশট্যাগ (গোটা বিশ্বে বাংলা/হরর দর্শক সবচেয়ে বেশি যেগুলো সার্চ করছে — ১০-১২টি)':'';
   return `তুমি মাস্টার বাংলা সিনেমাটিক স্টোরিটেলার। দৈর্ঘ্য: ${d} মিনিট (প্রায় ${d*140} শব্দ)। ${pr}
 নিয়ম (হরর গল্পে ১০০% বাধ্যতামূলক; অন্য গল্পে মানালে ব্যবহার করবে):
 1. ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে (ফোন ধরা, দরজায় কান পাতা)।
