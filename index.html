@@ -189,8 +189,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
   <div id="hList" style="display:flex;flex-direction:column;gap:8px;max-height:60dvh;overflow-y:auto"></div>
   <button class="btn" onclick="cMod('histModal')">বন্ধ</button>
 </div></div>
-
-<script>
+    <script>
 const FM=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen'];
 let key=localStorage.getItem('cf_api_key')||'';
 let mod=localStorage.getItem('cf_model')||FM[0];
@@ -314,7 +313,7 @@ function sSys(p,d,tg,live=null){
 নিয়ম (হরর গল্পে ১০০% বাধ্যতামূলক; অন্য গল্পে মানালে ব্যবহার করবে):
 1. সিনেমার মতো দৃশ্য: ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে।
 2. বাস্তব কথ্য বাংলা সংলাপ: প্রতি ২-৩ লাইন পর পর পশ্চিমবঙ্গের স্বাভাবিক সংলাপ ("হ্যালো?", "মা, তুমি এখানে কীভাবে?")।
-3. গভীর আবেগ, প্রপার পজ (বিরতি) ও সাসপেন্স: সাধারণ পরিবার, সম্পর্ক, ভয় আর প্রতি ৪-৫ লাইনে নতুন রহস্য। কোনো ডাকবাংলো বা AI ক্লিশে নয়।
+3. গভীর আবেগ, প্রপার পজ (বিরতি) ও সাসপেন্স: সাধারণ পরিবার, সম্পর্ক, ভয় আর প্রতি ৪-৫ লাইনে নতুন রহস্য। কোনো সস্তা ডাকবাংলো বা AI ক্লিশে নয়।
 4. ১-২ লাইনের ছোট প্যারাগ্রাফ। কোনো [দৃশ্য ১] বা (০:১৫) প্রোডাকশন নোট নয়।${tr}`;
 }
 
@@ -327,4 +326,79 @@ function rChat(){
   hist.forEach((m,i)=>{
     const d=document.createElement('div');d.className='msg '+m.r+(m.e?' err':'');
     const t=document.createElement('div');t.id='c'+i;t.textContent=m.t;d.appendChild(t);
-    if(m.r==='ai'&&!m.e){const f=document.createElement('div');f.className='row';f.style.marginTop='6px';f.innerHTML
+    if(m.r==='ai'&&!m.e){const f=document.createElement('div');f.className='row';f.style.marginTop='6px';f.innerHTML=`<small style="color:var(--m)">⚡ ${m.m||mod}</small>`;const cb=document.createElement('button');cb.className='btn';cb.textContent='📋 কপি';cb.onclick=()=>copyEl('c'+i,cb);f.appendChild(cb);d.appendChild(f);}
+    b.appendChild(d);
+  });
+  b.parentElement.scrollTop=b.parentElement.scrollHeight;
+}
+async function sendChat(){
+  const x=$('cInput').value.trim();if(!x)return;
+  $('cInput').value='';hist.push({r:'user',t:x});rChat();$('sBtn').disabled=true;
+  try{
+    let q=x;
+    if($('cSearch').checked){const lv=await getLiveTrends();q=`আজ: ${lv.today}\nWB: ${lv.wb}\nIndia: ${lv.ind}\nGlobal: ${lv.glb}\n\nপ্রশ্ন: ${x}`;}
+    const rep=await ask(q,$('cThink').checked?'দক্ষ বাংলা AI সহকারী, গভীর বিশ্লেষণ করে উত্তর দাও।':'দক্ষ বাংলা AI সহকারী।');
+    hist.push({r:'ai',t:rep,m:mod});
+  }catch(e){hist.push({r:'ai',t:'⚠️ '+e.message,e:1})}
+  localStorage.setItem('cf_chat_history',JSON.stringify(hist));rChat();$('sBtn').disabled=false;
+}
+function newChat(){hist=[];localStorage.removeItem('cf_chat_history');rChat()}
+function clearHist(){if(confirm('চ্যাট মুছবেন?'))newChat()}
+
+async function runRes(){
+  const t=$('rTopic').value.trim();if(!t)return alert('টপিক লিখুন!');
+  $('rBtn').disabled=true;$('rCard').style.display='flex';$('rOut').textContent='সিনেমাটিক গল্প তৈরি হচ্ছে...';
+  try{
+    const out=await ask('গল্প লেখো: '+t,sSys(getP('rParts','rCustom'),+$('rDur').value,false));
+    $('rOut').textContent=out;saveW('🔍 রিসার্চ',t,out);
+  }catch(e){$('rOut').textContent='⚠️ '+e.message}
+  $('rBtn').disabled=false;
+}
+function toAgent(){$('aInput').value=$('rOut').innerText;$('aParts').value=$('rParts').value;$('aCustom').value=$('rCustom').value;togC('aParts','aCustom');$('aDur').value=$('rDur').value;goTab('agent',document.querySelectorAll('.tab')[2])}
+
+async function runAg(){
+  const inp=$('aInput').value.trim();if(!inp)return alert('টপিক দিন!');
+  $('aBtn').disabled=true;$('aCard').style.display='flex';$('aOut').textContent='এজেন্ট টিম কাজ শুরু করেছে...';
+  try{
+    $('st1').textContent='🌐 গত ৭ দিনের লাইভ ট্রেন্ড আনছে...';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
+    const live=await getLiveTrends();
+    $('st1').textContent='🔍 রিসার্চার • 🟡 সেরা ৫+৫+৫ ট্রেন্ড ভেরিফাই করছে';
+    const vPrompt=`টপিক: ${inp}\nনির্দেশনা: ${$('aNote').value||'নেই'}\n\n[আজকের (${live.today}) গত ৭ দিনের লাইভ ডেটা]:\n- WB: ${live.wb}\n- India (Google Trends): ${live.ind}\n- Global: ${live.glb}\n\nকঠোর নিয়ম:\n১. গল্পের জন্য দারুণ প্লট ও সাসপেন্স টুইস্ট বানাও।\n২. উপরের ডেটা থেকে কড়াভাবে ভেরিফাই করে প্রতিটা ক্যাটাগরির জন্য শুধু সেরা ৫টি করে আসল ভাইরাল হ্যাশট্যাগ বাছাই করো (WB ৫টি, India ৫টি, Global ৫টি)। কোনো অফিসিয়াল/কোর্ট/জমি/অচেনা লোকাল প্লেয়ারের নাম একদম নেবে না।`;
+    const n=await ask(vPrompt,'তুমি একজন কড়া SEO ভেরিফায়ার ও স্টোরি ডিরেক্টর।');
+    $('st1').textContent='🔍 রিসার্চার • 🟢 ভেরিফাইড';$('st2').textContent='✍️ এডিটর • 🟡 ফাইনাল স্ক্রিপ্ট ও SEO লিখছে';
+    await slp(2000);
+    const fp=`মূল বিষয়:\n${inp}\n\nভেরিফাইড প্লট ও সেরা ৫+৫+৫ ট্রেন্ড:\n${n}\n\nনির্দেশনা: ${$('aNote').value||'নেই'}\nএখন সম্পূর্ণ ভয়েসওভার স্টোরি এবং শেষে ঠিক ৫ ভাগে (মোট ২৪-২৫টি) প্রপার SEO প্যাক দাও।`;
+    const out=await ask(fp,sSys(getP('aParts','aCustom'),+$('aDur').value,true,live));
+    $('aOut').textContent=out;saveW('🤖 এজেন্ট',inp,out);
+    $('st2').textContent='✍️ এডিটর • 🟢 সম্পন্ন';
+  }catch(e){$('st1').textContent='🔍 রিসার্চার • 🔴 ব্যর্থ';$('aOut').textContent='⚠️ '+e.message}
+  $('aBtn').disabled=false;
+}
+
+function prevImg(el){const f=el.files[0];if(!f)return;iMime=f.type||'image/jpeg';const r=new FileReader();r.onload=e=>{$('imgPrev').src=e.target.result;$('imgPrev').style.display='block';iData=e.target.result.split(',')[1]};r.readAsDataURL(f)}
+async function runImg(){
+  if(!iData)return alert('ছবি সিলেক্ট করুন!');
+  $('imgBtn').disabled=true;$('imgCard').style.display='flex';$('imgOut').textContent='গত ৭ দিনের ট্রেন্ড ভেরিফাই ও ছবি অ্যানালাইজ হচ্ছে...';$('reBtn').style.display='none';$('reBox').style.display='none';rePrompt='';
+  try{
+    const lv=await getLiveTrends();
+    const sys=`তুমি FB/Insta SEO ভেরিফায়ার। আজ ${lv.today}। বাংলায় ঠিক এই ফরম্যাটে দাও:\n1. 🔍 ভিউ ও রিচ না আসার কারণ এবং সমাধান\n2. ✍️ ২-১০ লাইনের ভাইরাল বাংলা ক্যাপশন\n${SEO_RULE(lv.today)}\nএকদম শেষে নতুন লাইনে: REDESIGN_PROMPT: [ইংরেজিতে ছবি রিডিজাইন প্রম্পট]`;
+    const res=await ask(`ছবি অ্যানালাইজ করো। নোট: ${$('imgNote').value||'নেই'}\n[গত ৭ দিনের লাইভ ডেটা — শুধু সেরা ৫টি করে ভেরিফাইড ভাইরাল ট্রেন্ড নেবে]:\n- WB: ${lv.wb}\n- India: ${lv.ind}\n- Global: ${lv.glb}`,sys,{m:iMime,d:iData});
+    const m=res.match(/REDESIGN_PROMPT:\s*(.+)/i);
+    if(m){rePrompt=m[1].trim();$('reBtn').style.display='inline-block'}
+    const clean=res.replace(/REDESIGN_PROMPT:\s*.+/i,'').trim();
+    $('imgOut').textContent=clean;saveW('📸 ইমেজ',$('imgNote').value||'ইমেজ SEO',clean);
+  }catch(e){$('imgOut').textContent='⚠️ '+e.message}
+  $('imgBtn').disabled=false;
+}
+function genRe(){
+  if(!rePrompt)return;
+  $('reBox').style.display='flex';$('reStat').textContent='🎨 ছবি তৈরি হচ্ছে...';$('reOut').style.display='none';$('reDl').style.display='none';
+  const u='https://image.pollinations.ai/prompt/'+encodeURIComponent(rePrompt+', cinematic, viral post')+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*99999);
+  $('reOut').onload=()=>{$('reStat').textContent='✅ তৈরি হয়েছে!';$('reOut').style.display='block';$('reDl').href=u;$('reDl').style.display='inline-block'};
+  $('reOut').onerror=()=>{$('reStat').textContent='⚠️ নিচের বাটনে চাপ দিয়ে দেখুন।';$('reDl').href=u;$('reDl').style.display='inline-block'};
+  $('reOut').src=u;
+}
+updB();rChat();
+</script>
+</body>
+</html>
