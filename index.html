@@ -46,7 +46,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 <body>
 <header>
   <div class="row" style="margin-bottom:6px">
-    <div class="brand"><img src="./icon-192.png" onerror="this.style.display='none'"><span>CreatorFlow AI</span><span class="badge">v4.2</span></div>
+    <div class="brand"><img src="./icon-192.png" onerror="this.style.display='none'"><span>CreatorFlow AI</span><span class="badge">v4.4</span></div>
     <span id="mBadge" style="font-size:11px;color:var(--m);font-weight:600"></span>
   </div>
   <div class="row" style="justify-content:flex-start">
@@ -101,9 +101,9 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 
   <section id="t-agent" class="panel">
     <div class="card">
-      <b>🤖 এজেন্ট টিম (স্ক্রিপ্ট + ভেরিফাইড SEO প্যাক)</b>
+      <b>🤖 এজেন্ট টিম (স্ক্রিপ্ট + প্রপার SEO প্যাক)</b>
       <textarea id="aInput" rows="3" placeholder="টপিক বা গল্প দিন..."></textarea>
-      <input type="text" id="aNote" placeholder="বিশেষ নির্দেশনা (ঐচ্ছিক)">
+      <input type="text" id="aNote" placeholder="Niche / বিশেষ নির্দেশনা (যেমন: Bengali Horror Story)">
       <div class="g2">
         <div>
           <label class="lbl">কয়টি পার্ট?</label>
@@ -136,14 +136,14 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 
   <section id="t-image" class="panel">
     <div class="card">
-      <b>📸 ইমেজ অ্যানালাইজার ও ভেরিফাইড SEO</b>
+      <b>📸 ইমেজ অ্যানালাইজার ও SEO</b>
       <input type="file" id="imgFile" accept="image/*" onchange="prevImg(this)">
       <img id="imgPrev" class="pimg">
       <input type="text" id="imgNote" placeholder="ছবিটা কী বিষয়ে? (ঐচ্ছিক)">
-      <button class="btn-p" id="imgBtn" onclick="runImg()">✨ অ্যানালাইজ ও SEO প্যাক বানান</button>
+      <button class="btn-p" id="imgBtn" onclick="runImg()">✨ অ্যানালাইজ ও ক্যাপশন বানান</button>
     </div>
     <div id="imgCard" class="card" style="display:none">
-      <b>📊 রিপোর্ট, ক্যাপশন ও SEO প্যাক</b>
+      <b>📊 রিপোর্ট, ক্যাপশন ও SEO</b>
       <div id="imgOut" class="out"></div>
       <div class="row" style="justify-content:flex-start">
         <button class="btn" onclick="copyEl('imgOut',this)">📋 কপি</button>
@@ -160,7 +160,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
 
 <div id="chatBar" class="bar">
   <div class="row" style="justify-content:flex-start;margin-bottom:6px;font-size:12px">
-    <label><input type="checkbox" id="cThink" checked> 🧠 থিংকিং</label>
+    <label><input type="checkbox" id="cThink"> 🧠 ডিপ থিংক</label>
     <label><input type="checkbox" id="cSearch"> 🌐 লাইভ ট্রেন্ড</label>
     <button class="btn" onclick="clearHist()" style="margin-left:auto;padding:3px 7px">🗑️ ক্লিয়ার</button>
   </div>
@@ -189,7 +189,7 @@ input[type=text],input[type=number],input[type=password],textarea,select{width:1
   <div id="hList" style="display:flex;flex-direction:column;gap:8px;max-height:60dvh;overflow-y:auto"></div>
   <button class="btn" onclick="cMod('histModal')">বন্ধ</button>
 </div></div>
-    <script>
+<script>
 const FM=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen'];
 let key=localStorage.getItem('cf_api_key')||'';
 let mod=localStorage.getItem('cf_model')||FM[0];
@@ -236,47 +236,56 @@ function openHist(){
 function copyTxt(i,b){navigator.clipboard.writeText(wHist[i].txt).then(()=>{const o=b.textContent;b.textContent='✅';setTimeout(()=>b.textContent=o,1200)})}
 function clrWHist(){if(confirm('সব হিস্ট্রি মুছবেন?')){wHist=[];localStorage.removeItem('cf_work_hist');openHist();}}
 
-async function fetchRSS(u,lim=10){
+// লাইভ ট্রেন্ড ইঞ্জিন (তারিখসহ ভেরিফিকেশনের জন্য)
+const fmtD=d=>{try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch{return 'Recent'}};
+async function fetchRSS(u,lim=12){
   try{
     const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));
     const d=await r.json();
-    if(d.status==='ok'&&d.items?.length)return d.items.slice(0,lim).map(x=>x.title).join(' | ');
+    if(d.status==='ok'&&d.items?.length)return d.items.slice(0,lim).map(x=>`${x.title} (${fmtD(x.pubDate)})`).join('\n');
   }catch{}
   for(const px of ['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest=']){
     try{
       const r=await fetch(px+encodeURIComponent(u));
       const tx=await r.text();
       const xml=new DOMParser().parseFromString(tx,'text/xml');
-      const arr=[...xml.querySelectorAll('item')].slice(0,lim).map(i=>i.querySelector('title')?.textContent?.trim()).filter(Boolean);
-      if(arr.length)return arr.join(' | ');
+      const arr=[...xml.querySelectorAll('item')].slice(0,lim).map(i=>{
+        const t=i.querySelector('title')?.textContent?.trim();
+        const dt=i.querySelector('pubDate')?.textContent?.trim();
+        return t?`${t} (${dt?fmtD(dt):'Recent'})`:'';
+      }).filter(Boolean);
+      if(arr.length)return arr.join('\n');
     }catch{}
   }
   return '';
 }
-async function fetchGDELT(q){
+async function fetchGDELT(q,days=5){
   try{
-    const r=await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&format=json&timespan=7d&maxrecords=10`);
+    const r=await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&format=json&timespan=${days}d&sort=DateDesc&maxrecords=12`);
     const d=await r.json();
-    if(d.articles?.length)return d.articles.map(a=>a.title).filter(Boolean).join(' | ');
+    if(d.articles?.length)return d.articles.map(a=>`${a.title} (${a.seendate?a.seendate.slice(0,8):'Recent'})`).filter(Boolean).join('\n');
   }catch{}
   return '';
 }
 async function getLiveTrends(){
   const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
-  const [wbEn,wbBn,inTr,gbTr,glGd]=await Promise.all([
-    fetchRSS('https://news.google.com/rss/search?q=West+Bengal+OR+Kolkata+when:7d&hl=en-IN&gl=IN&ceid=IN:en',10),
-    fetchRSS('https://news.google.com/rss/search?q=পশ্চিমবঙ্গ+OR+কলকাতা+when:7d&hl=bn&gl=IN&ceid=IN:bn',8),
-    fetchRSS('https://trends.google.com/trending/rss?geo=IN',12),
+  const [wbEn,wbBn,inTr,inNw,usTr,gbTr,glGd,nicheNw]=await Promise.all([
+    fetchRSS('https://news.google.com/rss/search?q=West+Bengal+OR+Kolkata+when:6d&hl=en-IN&gl=IN&ceid=IN:en',12),
+    fetchRSS('https://news.google.com/rss/search?q=পশ্চিমবঙ্গ+OR+কলকাতা+when:6d&hl=bn&gl=IN&ceid=IN:bn',10),
+    fetchRSS('https://trends.google.com/trending/rss?geo=IN',15),
+    fetchRSS('https://news.google.com/rss/search?q=India+trending+OR+viral+when:15d&hl=en-IN&gl=IN&ceid=IN:en',12),
+    fetchRSS('https://trends.google.com/trending/rss?geo=US',10),
     fetchRSS('https://trends.google.com/trending/rss?geo=GB',10),
-    fetchGDELT('(world OR global OR international) sourcelang:english')
+    fetchGDELT('(world OR global OR international) sourcelang:english',5),
+    fetchRSS('https://news.google.com/rss/search?q=Bengali+cinema+OR+upcoming+festival+OR+horror+movie+OR+viral+video+when:7d&hl=en-IN&gl=IN&ceid=IN:en',12)
   ]);
-  const wb=[wbEn,wbBn].filter(Boolean).join(' | ')||await fetchGDELT('("West Bengal" OR Kolkata)');
-  const ind=inTr||await fetchRSS('https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en',10);
-  const glb=[gbTr,glGd].filter(Boolean).join(' | ');
-  return {today,wb:wb||'ডেটা নেই',ind:ind||'ডেটা নেই',glb:glb||'ডেটা নেই'};
+  const wb=[wbEn,wbBn].filter(Boolean).join('\n')||await fetchGDELT('("West Bengal" OR Kolkata)',6);
+  const ind=[inTr,inNw].filter(Boolean).join('\n')||await fetchGDELT('India',15);
+  const glb=[usTr,gbTr,glGd].filter(Boolean).join('\n');
+  return {today,wb:wb||'No verified data',ind:ind||'No verified data',glb:glb||'No verified data',niche:nicheNw||'No verified data'};
 }
 
-async function ask(p,sys='',img=null){
+async function ask(p,sys='',img=null,think=false){
   if(!key){openSet();throw new Error('আগে ⚙️ API থেকে Key সেভ করুন।')}
   const list=[mod,...FM.filter(m=>m!==mod)];
   let err='API এরর';
@@ -286,39 +295,64 @@ async function ask(p,sys='',img=null){
     const body={contents:[{role:'user',parts}]};
     const fs=mem?sys+'\n\n[ইউজার মেমোরি]:\n'+mem:sys;
     if(fs)body.systemInstruction={parts:[{text:fs}]};
+    if(think&&!img)body.generationConfig={thinkingConfig:{thinkingBudget:1024}};
     try{
       const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();
-      if(r.ok){if(cur!==mod){mod=cur;localStorage.setItem('cf_model',mod);updB();}return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।'}
+      if(r.ok){if(cur!==mod){mod=cur;localStorage.setItem('cf_model',mod);updB();}return d.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।'}
       err=d.error?.message||'API এরর';
+      if(/thinking/i.test(err)){delete body.generationConfig;const r2=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cur}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d2=await r2.json();if(r2.ok)return d2.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'উত্তর আসেনি।';}
       if(!(r.status===429||r.status===404||r.status===503||/quota|limit|not found|no longer/i.test(err)))break;
     }catch(e){err=e.message}
   }
   throw new Error('সব ফ্রি মডেলের লিমিট শেষ বা নেটওয়ার্ক সমস্যা: '+err);
 }
 
-const SEO_RULE=(today)=>`
-একদম শেষে ঠিক এই ৫টি আলাদা ভাগে (মোট ২৪-২৫টি) ১০০% ভেরিফাইড SEO প্যাক দেবে (এক ভাগের ট্যাগ অন্য ভাগে ঢোকাবে না):
-📌 ৩টি ভাইরাল ক্লিকবেট বাংলা টাইটেল
-🎯 ১. টপিক রিলেটেড সাধারণ হ্যাশট্যাগ (ঠিক ৪-৫টি)
-⚡ ২. টপিক রিলেটেড ক্লিকবেট ও হাই-সার্চেবল হ্যাশট্যাগ (ঠিক ৫টি — যা মানুষ সবচেয়ে বেশি সার্চ করে)
-🔥 ৩. West Bengal লাইভ ভাইরাল ট্রেন্ডিং — আজ ${today}, গত ৭ দিন (ঠিক ৫টি — শুধু বড় ঘটনা/সিনেমা/খেলা/ভাইরাল বিষয়; কোর্ট, জমি বা অফিসিয়াল বিরক্তিকর শব্দ নয়)
-🇮🇳 ৪. India লাইভ ভাইরাল ট্রেন্ডিং — গত ৭ দিন (ঠিক ৫টি — Google Trends India-র শীর্ষ ৫টি আসল সার্চ ট্রেন্ড)
-🌍 ৫. Global লাইভ ভাইরাল ট্রেন্ডিং — গত ৭ দিন (ঠিক ৫টি — বিশ্বজুড়ে আলোচিত বড় খবর/সিনেমা/টেক/খেলা; অচেনা লোকাল প্লেয়ার বা অপ্রাসঙ্গিক নাম নয়)`;
+// শুধু এজেন্ট মোডের জন্য ৬-গ্রুপ ভেরিফাইড SEO প্রম্পট (সোর্স নাম ছাড়া)
+const AGENT_SEO_PROMPT=(today)=>`
+WORKING MODE: Always reason step-by-step (Thinking Mode + Deep Analysis) before writing hashtags. Never invent or fabricate trends.
+
+GENERATE ALL 6 MANDATORY HASHTAG GROUPS (short tags, no spaces, lowercase unless needed, NO duplicates across groups, mix Bengali-transliterated, Hindi/Hinglish & English as people actually search):
+
+1. TOPIC-RELATED HASHTAGS (4–5)
+   Normal hashtags directly related to the video's topic.
+
+2. SEARCH-INTENT HASHTAGS (5–6)
+   Searchable, clickable, high-search-volume tags real viewers actually type in search for this niche (e.g. #bhoutergolpo, #bengalihorrorstory, #realhauntedstories).
+
+3. WEST BENGAL TRENDING (5–6)
+   Verified topics trending in West Bengal in the 5–6 days up to ${today}. Pick ONLY trends that connect naturally to the video/niche. Do NOT force unrelated trends.
+
+4. INDIA-WIDE TRENDING (5–6)
+   Verified topics trending across India in the 15 days up to ${today}, connectable to the video/niche.
+
+5. GLOBAL TRENDING (5–6)
+   Verified recent worldwide trends connectable to the video/niche.
+
+6. FUTURE VIRAL POTENTIAL (10–15)
+   Emerging hashtags with high viral potential soon (rising trends, upcoming festivals/events/releases, growing search interest in this niche).
+
+STRICT RULES & OUTPUT FORMAT:
+- Groups 3, 4, 5 & 6 MUST come ONLY from verified trends in the provided live data. If fewer verified connectable trends exist than required, output fewer and explicitly say "only N verified trends found". Never pad with guesses.
+- Do NOT include source names.
+- For EVERY hashtag in Groups 1–6, give:
+  #hashtag — one-line reason / which verified trend it comes from (approx date)
+- End with ONE single copy-paste line of the best 25–30 hashtags combined.`;
 
 function sSys(p,d,tg,live=null){
-  const pr=p===1?'কোনো পার্ট ছাড়াই একটানা সম্পূর্ণ গল্প লিখবে।':`ঠিক ${p}টি পার্টে লিখবে ("### পার্ট ১: ...", "### পার্ট ২: ...")। প্রতি পার্ট হাড়হিম করা ক্লিফহ্যাঙ্গারে শেষ হবে ও পরের পার্ট ২ লাইনের রিক্যাপ দিয়ে শুরু হবে।`;
-  const tr=tg&&live?SEO_RULE(live.today):'\nকোনো ট্যাগ, হ্যাশট্যাগ বা SEO লিখবে না—শুধু সম্পূর্ণ গল্পটাই দেবে।';
+  const pr=p===1?'কোনো পার্ট ছাড়াই একটানা সম্পূর্ণ গল্প লিখবে।':`ঠিক ${p}টি পার্টে লিখবে ("### পার্ট ১: ...", "### পার্ট ২: ...")। প্রতি পার্ট ক্লিফহ্যাঙ্গারে শেষ হবে ও পরের পার্ট ২ লাইনের রিক্যাপ দিয়ে শুরু হবে।`;
+  const tr=tg&&live?`\n\nগল্পের শেষে 📌 ৩টি ভাইরাল বাংলা টাইটেল দেবে এবং তার নিচে নিচের নিয়মে সম্পূর্ণ SEO হ্যাশট্যাগ প্যাক দেবে:\n${AGENT_SEO_PROMPT(live.today)}`:'';
   return `তুমি মাস্টার বাংলা সিনেমাটিক স্টোরিটেলার। দৈর্ঘ্য: ${d} মিনিট (প্রায় ${d*140} শব্দ)। ${pr}
-নিয়ম (হরর গল্পে ১০০% বাধ্যতামূলক; অন্য গল্পে মানালে ব্যবহার করবে):
-1. সিনেমার মতো দৃশ্য: ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে।
-2. বাস্তব কথ্য বাংলা সংলাপ: প্রতি ২-৩ লাইন পর পর পশ্চিমবঙ্গের স্বাভাবিক সংলাপ ("হ্যালো?", "মা, তুমি এখানে কীভাবে?")।
-3. গভীর আবেগ, প্রপার পজ (বিরতি) ও সাসপেন্স: সাধারণ পরিবার, সম্পর্ক, ভয় আর প্রতি ৪-৫ লাইনে নতুন রহস্য। কোনো সস্তা ডাকবাংলো বা AI ক্লিশে নয়।
-4. ১-২ লাইনের ছোট প্যারাগ্রাফ। কোনো [দৃশ্য ১] বা (০:১৫) প্রোডাকশন নোট নয়।${tr}`;
+নিয়ম:
+1. ন্যারেটরের একঘেয়ে বর্ণনা নয়—প্রতি লাইনে চরিত্র নিজে অ্যাকশন করবে।
+2. প্রতি ২-৩ লাইন পর পর স্বাভাবিক কথ্য বাংলা সংলাপ ("হ্যালো?", "মা, তুমি এখানে কীভাবে?")।
+3. সাধারণ পরিবার, আবেগ, কান্না ও বাস্তবসম্মত ভয়। কোনো ডাকবাংলো বা AI ক্লিশে নয়।
+4. ১-২ লাইনের ছোট প্যারাগ্রাফ ও প্রতি ৪-৫ লাইনে নতুন রহস্য। কোনো [দৃশ্য ১] বা (০:১৫) নয়।${tr}`;
 }
 
 async function copyEl(id,b){try{await navigator.clipboard.writeText($(id).innerText);const o=b.textContent;b.textContent='✅ কপি!';setTimeout(()=>b.textContent=o,1400)}catch{alert('কপি হয়নি।')}}
 
+// সাধারণ চ্যাট (ফাস্ট রেসপন্স)
 function rChat(){
   const b=$('chatBox');
   if(!hist.length){b.innerHTML='<div style="text-align:center;color:var(--m);margin:auto"><h3>স্বাগতম! 👋</h3><p>প্রশ্ন করুন বা উপরে 🧠 মেমোরি সেট করুন।</p></div>';return}
@@ -336,8 +370,8 @@ async function sendChat(){
   $('cInput').value='';hist.push({r:'user',t:x});rChat();$('sBtn').disabled=true;
   try{
     let q=x;
-    if($('cSearch').checked){const lv=await getLiveTrends();q=`আজ: ${lv.today}\nWB: ${lv.wb}\nIndia: ${lv.ind}\nGlobal: ${lv.glb}\n\nপ্রশ্ন: ${x}`;}
-    const rep=await ask(q,$('cThink').checked?'দক্ষ বাংলা AI সহকারী, গভীর বিশ্লেষণ করে উত্তর দাও।':'দক্ষ বাংলা AI সহকারী।');
+    if($('cSearch').checked){const lv=await getLiveTrends();q=`তারিখ: ${lv.today}\nWB:\n${lv.wb}\nIndia:\n${lv.ind}\nGlobal:\n${lv.glb}\n\nপ্রশ্ন: ${x}`;}
+    const rep=await ask(q,'দক্ষ বাংলা AI সহকারী, স্পষ্ট ও দ্রুত উত্তর দাও।',null,$('cThink').checked);
     hist.push({r:'ai',t:rep,m:mod});
   }catch(e){hist.push({r:'ai',t:'⚠️ '+e.message,e:1})}
   localStorage.setItem('cf_chat_history',JSON.stringify(hist));rChat();$('sBtn').disabled=false;
@@ -345,9 +379,10 @@ async function sendChat(){
 function newChat(){hist=[];localStorage.removeItem('cf_chat_history');rChat()}
 function clearHist(){if(confirm('চ্যাট মুছবেন?'))newChat()}
 
+// টপিক রিসার্চ (আগের মতোই শুধু গল্প)
 async function runRes(){
   const t=$('rTopic').value.trim();if(!t)return alert('টপিক লিখুন!');
-  $('rBtn').disabled=true;$('rCard').style.display='flex';$('rOut').textContent='সিনেমাটিক গল্প তৈরি হচ্ছে...';
+  $('rBtn').disabled=true;$('rCard').style.display='flex';$('rOut').textContent='গল্প তৈরি হচ্ছে...';
   try{
     const out=await ask('গল্প লেখো: '+t,sSys(getP('rParts','rCustom'),+$('rDur').value,false));
     $('rOut').textContent=out;saveW('🔍 রিসার্চ',t,out);
@@ -356,37 +391,39 @@ async function runRes(){
 }
 function toAgent(){$('aInput').value=$('rOut').innerText;$('aParts').value=$('rParts').value;$('aCustom').value=$('rCustom').value;togC('aParts','aCustom');$('aDur').value=$('rDur').value;goTab('agent',document.querySelectorAll('.tab')[2])}
 
+// এজেন্ট মোড (এখানেই ৬-গ্রুপ ভেরিফাইড SEO প্যাক)
 async function runAg(){
   const inp=$('aInput').value.trim();if(!inp)return alert('টপিক দিন!');
-  $('aBtn').disabled=true;$('aCard').style.display='flex';$('aOut').textContent='এজেন্ট টিম কাজ শুরু করেছে...';
+  const niche=$('aNote').value.trim()||'Bengali Horror / Suspense Story';
+  $('aBtn').disabled=true;$('aCard').style.display='flex';$('aOut').textContent='লাইভ ট্রেন্ড রিসার্চ ও থিংকিং মোড চলছে...';
   try{
-    $('st1').textContent='🌐 গত ৭ দিনের লাইভ ট্রেন্ড আনছে...';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
+    $('st1').textContent='🌐 লাইভ ট্রেন্ড আনছে (WB/IN/Global)...';$('st2').textContent='✍️ এডিটর • ⚪ অপেক্ষায়';
     const live=await getLiveTrends();
-    $('st1').textContent='🔍 রিসার্চার • 🟡 সেরা ৫+৫+৫ ট্রেন্ড ভেরিফাই করছে';
-    const vPrompt=`টপিক: ${inp}\nনির্দেশনা: ${$('aNote').value||'নেই'}\n\n[আজকের (${live.today}) গত ৭ দিনের লাইভ ডেটা]:\n- WB: ${live.wb}\n- India (Google Trends): ${live.ind}\n- Global: ${live.glb}\n\nকঠোর নিয়ম:\n১. গল্পের জন্য দারুণ প্লট ও সাসপেন্স টুইস্ট বানাও।\n২. উপরের ডেটা থেকে কড়াভাবে ভেরিফাই করে প্রতিটা ক্যাটাগরির জন্য শুধু সেরা ৫টি করে আসল ভাইরাল হ্যাশট্যাগ বাছাই করো (WB ৫টি, India ৫টি, Global ৫টি)। কোনো অফিসিয়াল/কোর্ট/জমি/অচেনা লোকাল প্লেয়ারের নাম একদম নেবে না।`;
-    const n=await ask(vPrompt,'তুমি একজন কড়া SEO ভেরিফায়ার ও স্টোরি ডিরেক্টর।');
-    $('st1').textContent='🔍 রিসার্চার • 🟢 ভেরিফাইড';$('st2').textContent='✍️ এডিটর • 🟡 ফাইনাল স্ক্রিপ্ট ও SEO লিখছে';
-    await slp(2000);
-    const fp=`মূল বিষয়:\n${inp}\n\nভেরিফাইড প্লট ও সেরা ৫+৫+৫ ট্রেন্ড:\n${n}\n\nনির্দেশনা: ${$('aNote').value||'নেই'}\nএখন সম্পূর্ণ ভয়েসওভার স্টোরি এবং শেষে ঠিক ৫ ভাগে (মোট ২৪-২৫টি) প্রপার SEO প্যাক দাও।`;
-    const out=await ask(fp,sSys(getP('aParts','aCustom'),+$('aDur').value,true,live));
+    $('st1').textContent='🔍 রিসার্চার • 🟡 থিংকিং মোডে ট্রেন্ড ভেরিফাই করছে';
+    const vPrompt=`SCRIPT_DATE (Today): ${live.today}\nNICHE: ${niche}\nVIDEO TOPIC/SCRIPT:\n${inp}\n\n[VERIFIED LIVE DATA WITH DATES]:\n--- West Bengal (last 5-6 days) ---\n${live.wb}\n--- India (last 15 days) ---\n${live.ind}\n--- Global (recent) ---\n${live.glb}\n--- Niche & Upcoming Events ---\n${live.niche}\n\nSTEP 1 & 2:\n1. Build a strong cinematic story plot & suspense twists.\n2. Verify ONLY the freshest trends above that naturally connect to this video/niche (skip old or unconnectable news; do not invent anything; do not include source names). Keep exact trend and approx date for Groups 3, 4, 5, and 6.`;
+    const n=await ask(vPrompt,'You are an expert YouTube/Instagram/Facebook SEO strategist working in Thinking Mode. Never invent trends.',null,true);
+    $('st1').textContent='🔍 রিসার্চার • 🟢 ভেরিফাইড';$('st2').textContent='✍️ এডিটর • 🟡 স্ক্রিপ্ট ও ৬-গ্রুপ SEO লিখছে';
+    await slp(1500);
+    const fp=`SCRIPT_DATE: ${live.today}\nNICHE: ${niche}\nVIDEO TOPIC:\n${inp}\n\nRESEARCHER VERIFIED PLOT & CONNECTED TRENDS:\n${n}\n\nএখন সম্পূর্ণ ভয়েসওভার স্টোরি এবং শেষে ৬টি গ্রুপের প্রপার SEO হ্যাশট্যাগ প্যাক দাও (সোর্স নাম ছাড়া)।`;
+    const out=await ask(fp,sSys(getP('aParts','aCustom'),+$('aDur').value,true,live),null,true);
     $('aOut').textContent=out;saveW('🤖 এজেন্ট',inp,out);
     $('st2').textContent='✍️ এডিটর • 🟢 সম্পন্ন';
   }catch(e){$('st1').textContent='🔍 রিসার্চার • 🔴 ব্যর্থ';$('aOut').textContent='⚠️ '+e.message}
   $('aBtn').disabled=false;
 }
 
+// ইমেজ সেকশন (আগের মতোই অপরিবর্তিত)
 function prevImg(el){const f=el.files[0];if(!f)return;iMime=f.type||'image/jpeg';const r=new FileReader();r.onload=e=>{$('imgPrev').src=e.target.result;$('imgPrev').style.display='block';iData=e.target.result.split(',')[1]};r.readAsDataURL(f)}
 async function runImg(){
   if(!iData)return alert('ছবি সিলেক্ট করুন!');
-  $('imgBtn').disabled=true;$('imgCard').style.display='flex';$('imgOut').textContent='গত ৭ দিনের ট্রেন্ড ভেরিফাই ও ছবি অ্যানালাইজ হচ্ছে...';$('reBtn').style.display='none';$('reBox').style.display='none';rePrompt='';
+  $('imgBtn').disabled=true;$('imgCard').style.display='flex';$('imgOut').textContent='ছবি অ্যানালাইজ হচ্ছে...';$('reBtn').style.display='none';$('reBox').style.display='none';rePrompt='';
   try{
-    const lv=await getLiveTrends();
-    const sys=`তুমি FB/Insta SEO ভেরিফায়ার। আজ ${lv.today}। বাংলায় ঠিক এই ফরম্যাটে দাও:\n1. 🔍 ভিউ ও রিচ না আসার কারণ এবং সমাধান\n2. ✍️ ২-১০ লাইনের ভাইরাল বাংলা ক্যাপশন\n${SEO_RULE(lv.today)}\nএকদম শেষে নতুন লাইনে: REDESIGN_PROMPT: [ইংরেজিতে ছবি রিডিজাইন প্রম্পট]`;
-    const res=await ask(`ছবি অ্যানালাইজ করো। নোট: ${$('imgNote').value||'নেই'}\n[গত ৭ দিনের লাইভ ডেটা — শুধু সেরা ৫টি করে ভেরিফাইড ভাইরাল ট্রেন্ড নেবে]:\n- WB: ${lv.wb}\n- India: ${lv.ind}\n- Global: ${lv.glb}`,sys,{m:iMime,d:iData});
+    const sys='তুমি FB/Insta SEO এক্সপার্ট। বাংলায় দাও:\n1. 🔍 ভিউ না আসার কারণ ও সমাধান\n2. ✍️ ২-১০ লাইনের ভাইরাল বাংলা ক্যাপশন\n3. 🏷️ SEO ট্যাগস\n4. #️⃣ ভাইরাল হ্যাশট্যাগস\n5. শেষে লিখবে: REDESIGN_PROMPT: [ইংরেজিতে ছবি রিডিজাইন প্রম্পট]';
+    const res=await ask('ছবি অ্যানালাইজ করো। নোট: '+($('imgNote').value||'নেই'),sys,{m:iMime,d:iData});
     const m=res.match(/REDESIGN_PROMPT:\s*(.+)/i);
     if(m){rePrompt=m[1].trim();$('reBtn').style.display='inline-block'}
     const clean=res.replace(/REDESIGN_PROMPT:\s*.+/i,'').trim();
-    $('imgOut').textContent=clean;saveW('📸 ইমেজ',$('imgNote').value||'ইমেজ SEO',clean);
+    $('imgOut').textContent=clean;saveW('📸 ইমেজ',$('imgNote').value||'ইমেজ অ্যানালাইসিস',clean);
   }catch(e){$('imgOut').textContent='⚠️ '+e.message}
   $('imgBtn').disabled=false;
 }
